@@ -1,36 +1,129 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# UClone Core
 
-## Getting Started
+UClone Core is a Next.js web app for building a structured, evidence-backed model of a user.
 
-First, run the development server:
+V1 focuses only on understanding the user:
+
+- users can write, paste, and upload information into structured sections
+- all source material is saved as raw entries
+- extraction jobs turn raw entries into structured memory candidates
+- users can approve, edit, or reject candidates
+- a profile dashboard is generated from approved memories only
+
+## Stack
+
+- Next.js 16 + TypeScript + Tailwind CSS 4
+- Drizzle-typed Postgres schema
+- Embedded PGlite for local Postgres-compatible development by default
+- Optional external PostgreSQL via `DATABASE_URL`
+- OpenAI Responses API with Structured Outputs through a dedicated service layer
+- Vitest for typed unit tests
+
+## Implemented Tables
+
+- `users`
+- `raw_entries`
+- `uploaded_files`
+- `extraction_jobs`
+- `memory_candidates`
+- `approved_memories`
+- `profile_snapshots`
+
+## Product Sections
+
+- `identity`
+- `values`
+- `communication`
+- `preferences`
+- `goals`
+- `people`
+- `work-study`
+- `timeline`
+- `vault`
+
+## Local Development
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Copy the environment file:
+
+```bash
+cp .env.example .env.local
+```
+
+3. Start the app:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. Open [http://localhost:3000](http://localhost:3000) and create an account from the login page.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Database Notes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- If `DATABASE_URL` is empty, the app uses an embedded PGlite data directory at `.data/pglite`.
+- If `DATABASE_URL` is set, the app bootstraps the schema against that PostgreSQL database instead.
+- Schema creation is automatic on first request.
 
-## Learn More
+## Extraction Modes
 
-To learn more about Next.js, take a look at the following resources:
+The extraction service lives in `src/lib/extraction`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `EXTRACTION_PROVIDER=openai` uses the OpenAI Responses API with structured outputs.
+- `EXTRACTION_PROVIDER=mock` uses a deterministic local extractor for offline development and tests.
+- If `OPENAI_API_KEY` is present and `EXTRACTION_PROVIDER` is unset, the app defaults to OpenAI.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Recommended production setup:
 
-## Deploy on Vercel
+```env
+EXTRACTION_PROVIDER=openai
+OPENAI_API_KEY=your_key
+OPENAI_MODEL=gpt-4o-mini
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## App Flow
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Register or sign in.
+2. Add raw entries by writing, pasting, or uploading files into any section.
+3. Run extraction for a section.
+4. Review and approve, edit, or reject memory candidates.
+5. Open the profile page to see the latest snapshot generated from approved memories only.
+
+## Scripts
+
+```bash
+npm run dev
+npm run build
+npm run start
+npm run lint
+npm run typecheck
+npm run test
+```
+
+## Testing
+
+The current test suite covers:
+
+- typed schema validation
+- mock extraction output shape and evidence handling
+- profile snapshot generation from approved memories
+
+Run the suite with:
+
+```bash
+npm run test
+```
+
+## Important Constraints
+
+- no reply drafting
+- no task execution
+- no sending emails or messages
+- no autonomous agents
+- every durable memory keeps source evidence and confidence
+- durable memory stays editable and deletable
+- profile snapshots are derived from approved memories only
