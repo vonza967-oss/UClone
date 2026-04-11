@@ -3,11 +3,19 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/auth";
 import { createRawEntry, saveUploadedFile } from "@/lib/data";
 import { getErrorCode, getUserFacingMessage } from "@/lib/errors";
+import { queueAutomaticExtractionForSection } from "@/lib/extraction/auto";
 import { enforceUploadRateLimit } from "@/lib/guardrails.server";
 import { redirectWithNotice } from "@/lib/http";
+import {
+  mutationJson,
+  mutationRedirect,
+  sectionEntriesPath,
+  wantsInAppMutationResponse,
+} from "@/lib/mutation-response";
 import { logProductEvent, logServerError } from "@/lib/observability";
 import { RawEntryUploadFormSchema } from "@/lib/schemas";
 import { persistUpload, removePersistedUpload } from "@/lib/uploads";
+import { sentenceCase } from "@/lib/utils";
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
@@ -87,13 +95,75 @@ export async function POST(request: Request) {
       source_type: "file",
     });
 
+    let extraction: Awaited<ReturnType<typeof queueAutomaticExtractionForSection>>;
+
+    try {
+      extraction = await queueAutomaticExtractionForSection({
+        userId: user.id,
+        section: metadata.section,
+      });
+    } catch (error) {
+      logServerError("extraction.auto_queue_failed", {
+        user_id: user.id,
+        entry_id: entry.id,
+        file_id: fileRecord.id,
+        section: metadata.section,
+        storage_path: persistedUpload?.storagePath ?? null,
+        error_name: error instanceof Error ? error.name : "Error",
+        error_message:
+          error instanceof Error
+            ? error.message
+            : "Automatic extraction could not be queued.",
+      });
+
+      const response = {
+        ok: false,
+        notice: {
+          message: `${persistedUpload.originalName} was uploaded and saved as a raw entry, but extraction could not start automatically.`,
+          kind: "error" as const,
+          context: "upload",
+          section: metadata.section,
+          actionHref: `/app/entries#section-${metadata.section}`,
+          actionLabel: "Check section",
+        },
+      };
+
+      revalidatePath("/app");
+      revalidatePath("/app/entries");
+
+      if (wantsInAppMutationResponse(request)) {
+        return mutationJson(response, { status: 202 });
+      }
+
+      return mutationRedirect(request, sectionEntriesPath(metadata.section), response);
+    }
+
+    const message =
+      extraction.disposition === "noop"
+        ? `${persistedUpload.originalName} was uploaded and saved as a raw entry. No new ${sentenceCase(metadata.section)} extraction was needed.`
+        : `${persistedUpload.originalName} was uploaded and saved as a raw entry. ${sentenceCase(metadata.section)} extraction started automatically.`;
+    const response = {
+      ok: true,
+      notice: {
+        message,
+        kind: "success" as const,
+        context: "upload",
+        section: metadata.section,
+        actionHref: "/app/review",
+        actionLabel: "Open review",
+      },
+      extraction,
+    };
+
     revalidatePath("/app");
     revalidatePath("/app/entries");
-    return redirectWithNotice(
-      request,
-      "/app/entries",
-      `${persistedUpload.originalName} was uploaded and saved as a raw entry.`,
-    );
+    revalidatePath("/app/review");
+
+    if (wantsInAppMutationResponse(request)) {
+      return mutationJson(response);
+    }
+
+    return mutationRedirect(request, sectionEntriesPath(metadata.section), response);
   } catch (error) {
     if (persistedUpload) {
       try {
@@ -121,17 +191,28 @@ export async function POST(request: Request) {
       error_message: message,
     });
 
-    return redirectWithNotice(
-      request,
-      `/app/entries#section-${section}`,
-      message,
-      "error",
-      {
+    const response = {
+      ok: false,
+      notice: {
+        message,
+        kind: "error" as const,
         context: "upload",
         section,
         actionHref: `/app/entries#section-${section}`,
         actionLabel: "Retry upload",
       },
+    };
+
+    if (wantsInAppMutationResponse(request)) {
+      return mutationJson(response, { status: 400 });
+    }
+
+    return redirectWithNotice(
+      request,
+      sectionEntriesPath(section),
+      message,
+      "error",
+      response.notice,
     );
   }
 }

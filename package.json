@@ -2,9 +2,15 @@
   "name": "uclone-core",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "npm@10.8.2",
+  "engines": {
+    "node": "20.19.x",
+    "npm": "10.8.x"
+  },
   "scripts": {
     "ci": "npm run lint && npm run typecheck && npm run test && npm run build",
     "ci:repo": "./scripts/check-repo-integrity.sh",
+    "deps:check": "bash scripts/check-dependency-integrity.sh",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

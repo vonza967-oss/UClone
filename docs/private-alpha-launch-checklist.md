@@ -51,7 +51,7 @@ Ask the tester to:
 2. Read Overview and state the next step.
 3. Add one written or pasted raw entry.
 4. Upload one supported text-like file.
-5. Run extraction for one section.
+5. Confirm extraction starts automatically for one section.
 6. Review one candidate using evidence and confidence.
 7. Approve, edit, merge, or reject that candidate.
 8. Open Profile and confirm only approved memory appears.
@@ -88,4 +88,3 @@ Pause the alpha if:
 - testers cannot find evidence/source links without direct guidance
 - testers repeatedly interpret the product as a chat or automation tool
 - logs for core funnel events are missing during completed sessions
-

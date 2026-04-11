@@ -48,7 +48,7 @@ export default async function LoginPage() {
             <p className="font-semibold text-stone-900">Private alpha: what a tester should do</p>
             <ol className="mt-3 space-y-2 text-sm leading-6 text-stone-700">
               <li>1. Sign in and add one small source item in a section.</li>
-              <li>2. Run extraction and inspect the candidate evidence.</li>
+              <li>2. Let extraction start automatically and inspect the candidate evidence.</li>
               <li>3. Approve or reject the candidate on the review screen.</li>
               <li>4. Open the profile dashboard and verify the source links feel trustworthy.</li>
             </ol>

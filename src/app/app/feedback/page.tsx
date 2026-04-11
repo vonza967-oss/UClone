@@ -86,7 +86,7 @@ Completed tasks:
 - Sign in/register:
 - Add raw entry:
 - Upload supported file:
-- Run extraction:
+- Automatic extraction:
 - Review candidate:
 - Open profile and source links:
 

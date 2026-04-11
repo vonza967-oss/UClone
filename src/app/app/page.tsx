@@ -89,10 +89,10 @@ export default async function OverviewPage({
       cta: entries.length > 0 ? "Add more evidence" : "Open entries",
     },
     {
-      title: "Run extraction",
+      title: "Automatic extraction",
       detail:
         sectionsReadyForExtraction.length > 0
-          ? `${sectionsReadyForExtraction.length} ${sectionsReadyForExtraction.length === 1 ? "section is" : "sections are"} ready for extraction now.`
+          ? `${sectionsReadyForExtraction.length} ${sectionsReadyForExtraction.length === 1 ? "section has" : "sections have"} source material waiting for automatic extraction.`
           : extractionJobs.length > 0
             ? "Existing extraction jobs are already on record for the current source material."
             : "Extraction turns raw source material into reviewable memory candidates.",
@@ -101,7 +101,7 @@ export default async function OverviewPage({
         (job) => job.status === "pending" || job.status === "processing",
       ),
       href: "/app/entries",
-      cta: sectionsReadyForExtraction.length > 0 ? "Queue extraction" : "Inspect extraction state",
+      cta: "Inspect extraction state",
     },
     {
       title: "Review candidates",
@@ -136,7 +136,7 @@ export default async function OverviewPage({
         ? { href: "/app/review", label: "Review pending candidates" }
         : approved.length > 0
           ? { href: "/app/profile", label: "Inspect the approved profile" }
-          : { href: "/app/entries", label: "Queue your first extraction" };
+          : { href: "/app/entries", label: "Add source material" };
 
   return (
     <div className="space-y-6">
@@ -412,8 +412,8 @@ export default async function OverviewPage({
               <div className="rounded-[1.35rem] border border-dashed border-stone-300 bg-stone-50/60 px-4 py-5">
                 <p className="font-semibold text-stone-900">No jobs have run yet</p>
                 <p className="mt-2 text-sm leading-6 text-stone-700">
-                  Add source material on the entries page, then run extraction for the
-                  section you want to test first.
+                  Add source material on the entries page. Extraction starts
+                  automatically for the saved section.
                 </p>
               </div>
             ) : (

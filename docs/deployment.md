@@ -110,7 +110,7 @@ Run this exact flow against staging before promoting to production:
 
 1. Sign in with a non-demo account.
 2. Create a new text entry in any section.
-3. Run extraction for that section.
+3. Confirm extraction starts automatically for that section.
 4. Approve one candidate.
 5. Open the profile page and confirm the approved memory is reflected there.
 

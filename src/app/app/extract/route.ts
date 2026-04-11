@@ -1,8 +1,8 @@
 import { revalidatePath } from "next/cache";
 
 import { getCurrentUser } from "@/lib/auth/auth";
-import { createExtractionJobForSection } from "@/lib/data";
 import { getErrorMetadata, getUserFacingMessage } from "@/lib/errors";
+import { queueAutomaticExtractionForSection } from "@/lib/extraction/auto";
 import { enforceExtractionJobBackpressure } from "@/lib/guardrails.server";
 import { redirectWithNotice } from "@/lib/http";
 import { SectionSchema } from "@/lib/schemas";
@@ -22,7 +22,10 @@ export async function POST(request: Request) {
   try {
     const section = SectionSchema.parse(formData.get("section"));
     await enforceExtractionJobBackpressure(user.id, section);
-    const result = await createExtractionJobForSection(user.id, section);
+    const result = await queueAutomaticExtractionForSection({
+      userId: user.id,
+      section,
+    });
 
     revalidatePath("/app");
     revalidatePath("/app/entries");
@@ -39,8 +42,15 @@ export async function POST(request: Request) {
 
     return redirectWithNotice(
       request,
-      result.jobId ? `/app?job=${result.jobId}#job-${result.jobId}` : "/app/entries",
+      `/app/entries#section-${section}`,
       notice,
+      "success",
+      {
+        context: "extract",
+        section,
+        actionHref: "/app/review",
+        actionLabel: "Open review",
+      },
     );
   } catch (error) {
     const section =

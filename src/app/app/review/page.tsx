@@ -155,8 +155,8 @@ export default async function ReviewPage() {
             No pending candidates right now
           </p>
           <p className="mt-3">
-            Run extraction from the entries page to generate reviewable memory candidates,
-            then come back here to approve, merge, or reject them.
+            Add source material on the entries page. Extraction starts automatically,
+            then candidates appear here for approval, merge, edit, or rejection.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link

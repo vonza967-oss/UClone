@@ -1,7 +1,9 @@
-import { Upload } from "lucide-react";
-
-import { FormPendingState } from "@/components/form-pending-state";
 import { FormSubmitButton } from "@/components/form-submit-button";
+import { ExtractionStatusPoller } from "@/components/extraction-status-poller";
+import {
+  RawTextEntryForm,
+  UploadEntryForm,
+} from "@/components/entries-mutation-forms";
 import { InlineNotice } from "@/components/inline-notice";
 import { requireCurrentUser } from "@/lib/auth/auth";
 import {
@@ -63,6 +65,9 @@ export default async function EntriesPage({
     listRecentExtractionJobs(user.id, 18),
   ]);
   const now = new Date();
+  const shouldPollExtractionStatus = extractionJobs.some(
+    (job) => job.status === "pending" || job.status === "processing",
+  );
   const sectionsWithEntries = SECTION_OPTIONS.filter((section) =>
     entries.some((entry) => entry.section === section),
   ).length;
@@ -130,7 +135,7 @@ export default async function EntriesPage({
               <p className="font-semibold text-stone-900">How to test this screen</p>
               <ol className="mt-3 space-y-2 text-sm leading-6 text-stone-700">
                 <li>1. Pick one section and add a short, concrete source item.</li>
-                <li>2. Queue extraction for that same section.</li>
+                <li>2. Watch extraction start automatically for that section.</li>
                 <li>3. Open review to confirm the evidence trail makes sense.</li>
               </ol>
             </div>
@@ -154,6 +159,8 @@ export default async function EntriesPage({
           </div>
         </div>
       </section>
+
+      <ExtractionStatusPoller enabled={shouldPollExtractionStatus} />
 
       <div className="grid gap-6">
         {SECTION_OPTIONS.map((section) => {
@@ -263,165 +270,68 @@ export default async function EntriesPage({
                     />
                   ) : null}
 
-                  <form action="/app/extract" method="post" className="mt-5">
-                    <input type="hidden" name="section" value={section} />
-                    <FormSubmitButton
-                      pendingLabel={`Queueing ${sentenceCase(section)}...`}
-                      disabled={extractionBackpressure.disabled}
-                      className="rounded-full bg-stone-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-800"
-                    >
-                      {latestJob?.status === "failed"
-                        ? `Retry extraction for ${sentenceCase(section)}`
-                        : `Run extraction for ${sentenceCase(section)}`}
-                    </FormSubmitButton>
-                    <FormPendingState
-                      message={`Queueing ${sentenceCase(section)} extraction for the durable background worker.`}
-                      className="mt-3"
-                    />
-                    {extractionBackpressure.message ? (
-                      <p className="mt-2 text-sm text-stone-600">
-                        {extractionBackpressure.message}
-                      </p>
-                    ) : readyForExtraction ? (
-                      <p className="mt-2 text-sm text-stone-600">
-                        This section has new source material ready to turn into reviewable candidates.
-                      </p>
-                    ) : (
-                      <p className="mt-2 text-sm text-stone-600">
-                        Add or update source material here before you queue another extraction run.
-                      </p>
-                    )}
-                  </form>
+                  {latestJob?.status === "failed" ? (
+                    <form action="/app/extract" method="post" className="mt-5">
+                      <input type="hidden" name="section" value={section} />
+                      <FormSubmitButton
+                        pendingLabel={`Retrying ${sentenceCase(section)}...`}
+                        disabled={extractionBackpressure.disabled}
+                        className="rounded-full bg-stone-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-800"
+                      >
+                        Retry extraction for {sentenceCase(section)}
+                      </FormSubmitButton>
+                      {extractionBackpressure.message ? (
+                        <p className="mt-2 text-sm text-stone-600">
+                          {extractionBackpressure.message}
+                        </p>
+                      ) : (
+                        <p className="mt-2 text-sm text-stone-600">
+                          Automatic extraction hit a problem. Use this retry only after
+                          checking the error above.
+                        </p>
+                      )}
+                    </form>
+                  ) : readyForExtraction ? (
+                    <p className="mt-5 rounded-[1.2rem] border border-sky-200 bg-sky-50/80 px-4 py-3 text-sm text-sky-900">
+                      New source material in this section will start extraction automatically
+                      after a successful save.
+                    </p>
+                  ) : null}
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-2">
-                  <form
-                    action="/app/entries/text"
-                    method="post"
-                    className="space-y-4 rounded-[1.5rem] border border-stone-200 bg-stone-50/80 p-5"
-                  >
-                    <input type="hidden" name="section" value={section} />
+                  <RawTextEntryForm
+                    section={section}
+                    titlePlaceholder={intakeGuide.examples[0]}
+                    contentPlaceholder={intakeGuide.prompt}
+                    helperText="Good for direct notes, copied text, or small source excerpts you want to review later."
+                    initialNotice={
+                      scopedNotice &&
+                      scopedNotice.section === section &&
+                      scopedNotice.context === "text-entry"
+                        ? {
+                            ...scopedNotice,
+                            context: "text-entry",
+                          }
+                        : null
+                    }
+                  />
 
-                    <div>
-                      <p className="font-semibold text-stone-900">Write or paste</p>
-                      <p className="mt-1 text-sm text-stone-600">
-                        Good for direct notes, copied text, or small source excerpts you want to review later.
-                      </p>
-                    </div>
-
-                    {scopedNotice &&
-                    scopedNotice.section === section &&
-                    scopedNotice.context === "text-entry" ? (
-                      <InlineNotice
-                        kind={scopedNotice.kind}
-                        title="Entry update"
-                        message={scopedNotice.message}
-                        actionHref={scopedNotice.actionHref}
-                        actionLabel={scopedNotice.actionLabel}
-                      />
-                    ) : null}
-
-                    <label className="block space-y-2">
-                      <span className="text-sm text-stone-600">Title</span>
-                      <input
-                        name="title"
-                        required
-                        placeholder={intakeGuide.examples[0]}
-                        className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 outline-none transition focus:border-stone-950"
-                      />
-                    </label>
-
-                    <label className="block space-y-2">
-                      <span className="text-sm text-stone-600">Mode</span>
-                      <select
-                        name="inputMethod"
-                        defaultValue="write"
-                        className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 outline-none transition focus:border-stone-950"
-                      >
-                        <option value="write">Write</option>
-                        <option value="paste">Paste</option>
-                      </select>
-                    </label>
-
-                    <label className="block space-y-2">
-                      <span className="text-sm text-stone-600">Content</span>
-                      <textarea
-                        name="content"
-                        required
-                        rows={8}
-                        placeholder={intakeGuide.prompt}
-                        className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 outline-none transition focus:border-stone-950"
-                      />
-                    </label>
-
-                    <FormSubmitButton
-                      pendingLabel="Saving entry..."
-                      className="rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-deep)]"
-                    >
-                      Save raw entry
-                    </FormSubmitButton>
-                    <FormPendingState message="Saving the raw entry and preserving it for traceable extraction." />
-                  </form>
-
-                  <form
-                    action="/app/entries/upload"
-                    method="post"
-                    encType="multipart/form-data"
-                    className="space-y-4 rounded-[1.5rem] border border-[rgba(181,91,62,0.22)] bg-[rgba(255,245,240,0.92)] p-5"
-                  >
-                    <input type="hidden" name="section" value={section} />
-
-                    <div>
-                      <p className="flex items-center gap-2 font-semibold text-stone-900">
-                        <Upload className="size-4" />
-                        File upload
-                      </p>
-                      <p className="mt-1 text-sm text-stone-600">
-                        TXT, Markdown, CSV, and JSON only, up to {formatByteSize(MAX_UPLOAD_BYTES)} each.
-                      </p>
-                    </div>
-
-                    {scopedNotice &&
-                    scopedNotice.section === section &&
-                    scopedNotice.context === "upload" ? (
-                      <InlineNotice
-                        kind={scopedNotice.kind}
-                        title="Upload update"
-                        message={scopedNotice.message}
-                        actionHref={scopedNotice.actionHref}
-                        actionLabel={scopedNotice.actionLabel}
-                      />
-                    ) : null}
-
-                    <label className="block space-y-2">
-                      <span className="text-sm text-stone-600">Title</span>
-                      <input
-                        name="title"
-                        required
-                        placeholder={`${sentenceCase(section)} source file`}
-                        className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 outline-none transition focus:border-stone-950"
-                      />
-                    </label>
-
-                    <label className="block space-y-2">
-                      <span className="text-sm text-stone-600">File</span>
-                      <input
-                        name="file"
-                        type="file"
-                        accept={UPLOAD_ACCEPT_ATTRIBUTE}
-                        required
-                        className="w-full rounded-2xl border border-dashed border-stone-300 bg-white px-4 py-3 text-sm"
-                      />
-                    </label>
-
-                    <FormSubmitButton
-                      pendingLabel="Uploading file..."
-                      className="rounded-full border border-stone-950 px-4 py-2.5 text-sm font-semibold text-stone-950 transition hover:bg-stone-950 hover:text-white"
-                    >
-                      Upload file
-                    </FormSubmitButton>
-                    <FormPendingState message="Uploading, validating, and saving the file as traceable source material." />
-                  </form>
+                  <UploadEntryForm
+                    section={section}
+                    accept={UPLOAD_ACCEPT_ATTRIBUTE}
+                    maxUploadLabel={formatByteSize(MAX_UPLOAD_BYTES)}
+                    initialNotice={
+                      scopedNotice &&
+                      scopedNotice.section === section &&
+                      scopedNotice.context === "upload"
+                        ? {
+                            ...scopedNotice,
+                            context: "upload",
+                          }
+                        : null
+                    }
+                  />
                 </div>
 
                 <div className="rounded-[1.5rem] border border-stone-200 bg-stone-50/80 p-5">

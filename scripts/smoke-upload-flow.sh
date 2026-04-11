@@ -17,11 +17,6 @@ if [[ -z "${SMOKE_PASSWORD:-}" ]]; then
   exit 1
 fi
 
-if [[ -z "${CRON_SECRET:-}" ]]; then
-  echo "CRON_SECRET is required so the smoke run can process queued extraction work." >&2
-  exit 1
-fi
-
 BASE_URL="${SMOKE_BASE_URL:-http://localhost:3200}"
 SMOKE_REGISTER="${SMOKE_REGISTER:-0}"
 SESSION="uup"
@@ -84,62 +79,83 @@ echo "Starting upload browser smoke test against $BASE_URL"
   await page.goto(baseUrl + '/app/entries', { waitUntil: 'networkidle' });
 
   const section = page.locator('section[id=\"section-values\"]');
+  const textForm = section.locator('form[action=\"/app/entries/text\"]');
+  await textForm.getByLabel('Title').fill('Values smoke note');
+  await textForm.getByLabel('Content').fill('I value direct feedback, thoughtful collaboration, and careful review before launch.');
+  await textForm.getByRole('button', { name: 'Save raw entry' }).click();
+  await page.waitForFunction(() => document.body.innerText.includes('extraction started automatically'), null, { timeout: 20000 });
+
+  if (!page.url().includes('/app/entries')) {
+    throw new Error('Expected raw-entry save to stay on the entries page.');
+  }
+  if (page.url().includes('notice=')) {
+    throw new Error('Expected enhanced raw-entry save to avoid the notice redirect URL.');
+  }
+
+  const afterRawSaveBody = await page.locator('body').textContent();
+  if (!afterRawSaveBody || !afterRawSaveBody.includes('Values smoke note')) {
+    throw new Error('Expected saved raw entry to remain visible in the current section.');
+  }
+  if (!afterRawSaveBody.includes('Latest extraction job')) {
+    throw new Error('Expected automatic extraction job status after raw-entry save.');
+  }
+
   const uploadForm = section.locator('form[action=\"/app/entries/upload\"]');
 
   await uploadForm.getByLabel('Title').fill('Invalid upload');
   await uploadForm.getByLabel('File').setInputFiles(invalidUploadPath);
   await uploadForm.getByRole('button', { name: 'Upload file' }).click();
-  await page.waitForLoadState('networkidle');
+  await page.waitForFunction(() => document.body.innerText.includes('Only UTF-8 TXT, Markdown, CSV, and JSON files are supported right now.'), null, { timeout: 20000 });
 
   const invalidBody = await page.locator('body').textContent();
   if (!invalidBody || !invalidBody.includes('Only UTF-8 TXT, Markdown, CSV, and JSON files are supported right now.')) {
     throw new Error('Expected invalid upload rejection notice.');
   }
+  if (!page.url().includes('/app/entries') || page.url().includes('notice=')) {
+    throw new Error('Expected invalid upload rejection to stay inside the entries experience.');
+  }
   if (invalidBody.includes('Server action not found.')) {
     throw new Error('Invalid upload should not end on the server action error page.');
   }
 
-  await page.goto(baseUrl + '/app/entries', { waitUntil: 'networkidle' });
   const uploadFormAgain = page.locator('section[id=\"section-values\"] form[action=\"/app/entries/upload\"]');
   await uploadFormAgain.getByLabel('Title').fill('Values upload');
   await uploadFormAgain.getByLabel('File').setInputFiles(validUploadPath);
   await uploadFormAgain.getByRole('button', { name: 'Upload file' }).click();
-  await page.waitForLoadState('networkidle');
+  await page.waitForFunction(() => document.body.innerText.includes('was uploaded and saved as a raw entry'), null, { timeout: 20000 });
 
   const successBody = await page.locator('body').textContent();
   if (!successBody || !successBody.includes('was uploaded and saved as a raw entry.')) {
     throw new Error('Expected successful upload notice.');
   }
+  if (!successBody.includes('extraction started automatically')) {
+    throw new Error('Expected successful upload to start extraction automatically.');
+  }
   if (!successBody.includes('upload-valid-')) {
     throw new Error('Expected the uploaded file to appear on the entries page.');
+  }
+  if (!page.url().includes('/app/entries') || page.url().includes('notice=')) {
+    throw new Error('Expected successful upload to stay inside the entries experience.');
   }
   if (successBody.includes('Server action not found.')) {
     throw new Error('Valid upload should not end on the server action error page.');
   }
 
-  await section.locator('form[action=\"/app/extract\"]').getByRole('button').click();
-  await page.waitForLoadState('networkidle');
-  if (!page.url().includes('/app?job=')) {
-    throw new Error('Expected extraction to queue after the upload.');
+  let reviewText = '';
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    await page.goto(baseUrl + '/app/review', { waitUntil: 'networkidle' });
+    reviewText = await page.locator('body').textContent() || '';
+    if (reviewText && !reviewText.includes('No pending candidates right now') && reviewText.includes('Values')) {
+      break;
+    }
+    await page.waitForTimeout(1000);
   }
 
-  return 'queued';
-}" >/dev/null
-
-curl --fail --silent --show-error \
-  -X POST \
-  -H "Authorization: Bearer $CRON_SECRET" \
-  "$BASE_URL/api/internal/jobs" >/dev/null
-
-"${PWCLI[@]}" run-code "async page => {
-  const baseUrl = ${base_url_json};
-  await page.goto(baseUrl + '/app/review', { waitUntil: 'networkidle' });
-  const reviewText = await page.locator('body').textContent();
   if (!reviewText || reviewText.includes('No pending candidates right now')) {
-    throw new Error('Expected upload-driven extraction to create reviewable candidates.');
+    throw new Error('Expected automatic extraction to create reviewable candidates.');
   }
   if (!reviewText.includes('Values')) {
-    throw new Error('Expected the upload candidate to land in review.');
+    throw new Error('Expected the values candidates to land in review.');
   }
 
   await page.goto(baseUrl + '/app/entries', { waitUntil: 'networkidle' });
@@ -148,7 +164,7 @@ curl --fail --silent --show-error \
     throw new Error('Expected extraction job status to remain visible on entries.');
   }
   if (!entriesText.includes('completed')) {
-    throw new Error('Expected the upload-backed extraction job to complete.');
+    throw new Error('Expected automatic extraction jobs to complete.');
   }
 
   return 'ok';

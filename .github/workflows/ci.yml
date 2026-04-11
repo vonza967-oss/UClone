@@ -26,10 +26,9 @@ jobs:
       - name: Verify ignore rules and tracked files
         run: ./scripts/check-repo-integrity.sh
 
-  evaluation:
-    name: Evaluation Fixtures
+  dependency-integrity:
+    name: Dependency Integrity
     runs-on: ubuntu-latest
-    needs: repo-integrity
     timeout-minutes: 10
     env:
       CI: "true"
@@ -41,7 +40,31 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 20.19.x
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Check dependency lockfile
+        run: npm run deps:check
+
+  evaluation:
+    name: Evaluation Fixtures
+    runs-on: ubuntu-latest
+    needs:
+      - repo-integrity
+      - dependency-integrity
+    timeout-minutes: 10
+    env:
+      CI: "true"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.19.x
           cache: npm
           cache-dependency-path: package-lock.json
 
@@ -54,7 +77,9 @@ jobs:
   ci:
     name: Lint, Typecheck, Test, Build
     runs-on: ubuntu-latest
-    needs: repo-integrity
+    needs:
+      - repo-integrity
+      - dependency-integrity
     timeout-minutes: 20
     env:
       CI: "true"
@@ -71,7 +96,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 20.19.x
           cache: npm
           cache-dependency-path: package-lock.json
 

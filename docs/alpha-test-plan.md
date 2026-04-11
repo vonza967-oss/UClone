@@ -8,7 +8,7 @@ Run 3-5 private alpha sessions to confirm that a first-time tester can complete 
 
 1. sign in or register
 2. add source material by writing, pasting, and uploading
-3. run extraction for one section
+3. let extraction start automatically for saved source material
 4. review extracted memory candidates with evidence and confidence visible
 5. approve, edit, merge, or reject candidates
 6. inspect the profile generated from approved memory only
@@ -54,7 +54,7 @@ Ask each tester to complete these tasks with as little live guidance as possible
 3. Open Entries and choose one section.
 4. Add one written or pasted raw entry with a clear title.
 5. Upload one supported text-like file in the same or another section.
-6. Run extraction for a section that has source material.
+6. Confirm extraction starts automatically for the saved section.
 7. Wait for extraction to complete or use the visible job state to understand what is happening.
 8. Open Review and inspect at least one candidate.
 9. Use the evidence trail and confidence note to decide whether to approve, edit, merge, or reject.
@@ -83,7 +83,7 @@ Record exact quotes when possible.
 ## Known Limitations
 
 - Supported uploads are UTF-8 `.txt`, `.md`, `.markdown`, `.csv`, and `.json` files under `5 MB`.
-- Upload does not automatically run extraction; testers must queue extraction for the relevant section.
+- Saving a raw entry or supported upload starts extraction automatically for the relevant section.
 - PDF, DOCX, image, OCR, preview, download, and upload delete flows are not part of this alpha.
 - Extraction quality depends on concrete, section-specific source material.
 - Similarity and contradiction checks are review aids, not proof.
@@ -124,4 +124,3 @@ Pause and fix before inviting more testers if:
 - any tester sees pending candidates presented as approved profile output
 - any tester hits a recurring upload or extraction failure inside supported limits
 - event logs do not show the expected funnel events for completed sessions
-

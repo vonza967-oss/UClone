@@ -55,38 +55,51 @@ Recent hardening work in this repo focuses on:
 
 ## Local Development
 
-1. Install dependencies:
+1. Use the pinned toolchain:
 
 ```bash
-npm install
+nvm use
+node --version
+npm --version
 ```
 
-2. Start the local Supabase stack:
+Expected line:
+
+- Node.js: `20.19.x`
+- npm: `10.8.x`
+
+2. Install dependencies from the committed lockfile:
+
+```bash
+npm ci
+```
+
+3. Start the local Supabase stack:
 
 ```bash
 npm run supabase:start
 ```
 
-3. Write `.env.local` from the running local stack:
+4. Write `.env.local` from the running local stack:
 
 ```bash
 npm run supabase:env
 ```
 
-4. Apply committed migrations and seed the demo dataset:
+5. Apply committed migrations and seed the demo dataset:
 
 ```bash
 npm run db:migrate:local
 npm run db:seed
 ```
 
-5. Start the app:
+6. Start the app:
 
 ```bash
 npm run dev
 ```
 
-6. Open [http://localhost:3000](http://localhost:3000) and sign in with:
+7. Open [http://localhost:3000](http://localhost:3000) and sign in with:
 
 - email: `demo@uclone.local`
 - password: `uclone-demo-password`
@@ -106,6 +119,43 @@ Notes:
 - `DATABASE_URL` is still used for migrations, seeding, and direct scripts, but not for normal user-facing app reads or writes.
 - The app uploads files into the private Supabase Storage bucket `uclone-raw-uploads`.
 - Long-term memory, candidates, raw entries, extraction jobs, and profile snapshots live in Supabase Postgres.
+
+## Dependency Hygiene
+
+This repo uses npm only. CI and local development are aligned on:
+
+- Node.js `20.19.x`
+- npm `10.8.x`
+- `npm ci` for deterministic clean installs
+
+Use `nvm use` from the repo root before dependency work. The npm version is also recorded in `packageManager`.
+
+When changing dependencies:
+
+```bash
+nvm use
+npm install <package>
+# or
+npm install --save-dev <package>
+# or
+npm uninstall <package>
+```
+
+Then verify and commit both dependency files:
+
+```bash
+npm run deps:check
+npm run ci
+```
+
+If only the lockfile needs to be refreshed, run:
+
+```bash
+npm install --package-lock-only --include=optional
+npm run deps:check
+```
+
+`package-lock.json` must be committed whenever `package.json` dependencies, dev dependencies, engines, or package manager metadata change. Do not replace `npm ci` with `npm install` in CI.
 
 ## Deployment
 
@@ -202,7 +252,8 @@ curl -X POST http://localhost:3000/api/internal/jobs
 Fresh-clone commands:
 
 ```bash
-npm install
+nvm use
+npm ci
 npm run supabase:start
 npm run supabase:env
 npm run db:migrate:local
@@ -291,6 +342,7 @@ The demo script is considered healthy when a new tester can complete those steps
 ```bash
 npm run ci
 npm run ci:repo
+npm run deps:check
 npm run dev
 npm run db:generate
 npm run db:migrate
@@ -313,12 +365,14 @@ npm run test
 GitHub Actions runs on every pull request and on pushes to `main`.
 
 - The `Repo Integrity` job verifies that `.env.local` is ignored, that no other `.env*` files are tracked besides `.env.example`, and that common secret formats are not committed.
+- The `Dependency Integrity` job uses Node.js `20.19.x` and npm `10.8.x` to verify that `package-lock.json` can be regenerated without changes and that `npm ci` works from a clean install path.
 - The `Lint, Typecheck, Test, Build` job installs dependencies with the native `npm` cache, then runs lint, typecheck, Vitest, and the production build with CI-safe placeholder env vars.
 
 Run the same checks locally with:
 
 ```bash
 npm run ci:repo
+npm run deps:check
 npm run lint
 npm run typecheck
 npm run test
