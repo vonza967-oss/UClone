@@ -273,14 +273,19 @@ npm run build
 CRON_SECRET="$CRON_SECRET" NEXT_PUBLIC_ALPHA_FEEDBACK_URL="$NEXT_PUBLIC_ALPHA_FEEDBACK_URL" npm run verify:hosted-supabase
 ```
 
-Then prove the browser path against the deployed or production-like target with a
-pre-provisioned tester account:
+Then prove the browser path against the deployed target with a pre-provisioned
+tester account:
 
 ```bash
 SMOKE_BASE_URL="https://your-alpha-app.example.com" \
 SMOKE_EMAIL="tester@example.com" \
 SMOKE_PASSWORD="temporary-password" \
-npm run smoke:alpha-trust
+CRON_SECRET="$CRON_SECRET" \
+NEXT_PUBLIC_ALPHA_FEEDBACK_URL="$NEXT_PUBLIC_ALPHA_FEEDBACK_URL" \
+NEXT_PUBLIC_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL" \
+NEXT_PUBLIC_SUPABASE_ANON_KEY="$NEXT_PUBLIC_SUPABASE_ANON_KEY" \
+SUPABASE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY" \
+npm run verify:deployed-alpha
 ```
 
 For a local production-like proof, start a built server with both required alpha
@@ -293,8 +298,8 @@ NEXT_PUBLIC_ALPHA_FEEDBACK_URL="https://your-real-feedback-form" \
 npm run start
 ```
 
-Then run the same `smoke:alpha-trust` command with
-`SMOKE_BASE_URL=http://127.0.0.1:3200`.
+Then run `npm run smoke:alpha-trust` with
+`SMOKE_BASE_URL=http://127.0.0.1:3200` for local production-like proof only.
 
 ## Observability
 
@@ -449,6 +454,7 @@ npm run supabase:start
 npm run supabase:env
 npm run supabase:status
 npm run supabase:stop
+npm run verify:deployed-alpha
 npm run smoke:alpha-trust
 npm run smoke:core-loop
 npm run smoke:upload-flow

@@ -40,6 +40,10 @@ password_json="$(SMOKE_PASSWORD="$SMOKE_PASSWORD" node -p "JSON.stringify(proces
 valid_upload_json="$(VALID_UPLOAD_PATH="$VALID_UPLOAD_PATH" node -p "JSON.stringify(process.env.VALID_UPLOAD_PATH)")"
 invalid_upload_json="$(INVALID_UPLOAD_PATH="$INVALID_UPLOAD_PATH" node -p "JSON.stringify(process.env.INVALID_UPLOAD_PATH)")"
 smoke_register_json="$(SMOKE_REGISTER="$SMOKE_REGISTER" node -p "JSON.stringify(process.env.SMOKE_REGISTER === '1')")"
+worker_secret_json="$(
+  SMOKE_WORKER_SECRET="${SMOKE_WORKER_SECRET:-}" \
+    node -p "JSON.stringify(process.env.SMOKE_WORKER_SECRET || null)"
+)"
 
 cleanup() {
   rm -f "$VALID_UPLOAD_PATH" "$INVALID_UPLOAD_PATH"
@@ -59,6 +63,29 @@ echo "Starting upload browser smoke test against $BASE_URL"
   const validUploadPath = ${valid_upload_json};
   const invalidUploadPath = ${invalid_upload_json};
   const shouldRegister = ${smoke_register_json};
+  const workerSecret = ${worker_secret_json};
+
+  async function runWorker(label) {
+    if (!workerSecret) {
+      return;
+    }
+
+    const response = await page.request.get(baseUrl + '/api/internal/jobs', {
+      headers: {
+        authorization: 'Bearer ' + workerSecret,
+      },
+      timeout: 60000,
+    });
+
+    if (!response.ok()) {
+      throw new Error(label + ' worker run returned HTTP ' + response.status() + '.');
+    }
+
+    const payload = await response.json();
+    if (!payload.ok || !payload.runId) {
+      throw new Error(label + ' worker run did not return a successful runId payload.');
+    }
+  }
 
   await page.goto(baseUrl + '/login', { waitUntil: 'networkidle' });
 
@@ -100,6 +127,8 @@ echo "Starting upload browser smoke test against $BASE_URL"
     throw new Error('Expected automatic extraction job status after raw-entry save.');
   }
 
+  await runWorker('raw-entry');
+
   const uploadForm = section.locator('form[action=\"/app/entries/upload\"]');
 
   await uploadForm.getByLabel('Title').fill('Invalid upload');
@@ -140,6 +169,8 @@ echo "Starting upload browser smoke test against $BASE_URL"
   if (successBody.includes('Server action not found.')) {
     throw new Error('Valid upload should not end on the server action error page.');
   }
+
+  await runWorker('upload');
 
   let reviewText = '';
   for (let attempt = 0; attempt < 30; attempt += 1) {

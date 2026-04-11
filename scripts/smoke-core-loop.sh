@@ -20,7 +20,7 @@ fi
 BASE_URL="${SMOKE_BASE_URL:-http://localhost:3200}"
 PWCLI=(npx --yes --package @playwright/cli playwright-cli --session uclone-core-smoke)
 
-base_url_json="$(node -p "JSON.stringify(process.env.BASE_URL)" BASE_URL="$BASE_URL")"
+base_url_json="$(BASE_URL="$BASE_URL" node -p "JSON.stringify(process.env.BASE_URL)")"
 email_json="$(node -p "JSON.stringify(process.env.SMOKE_EMAIL)")"
 password_json="$(node -p "JSON.stringify(process.env.SMOKE_PASSWORD)")"
 

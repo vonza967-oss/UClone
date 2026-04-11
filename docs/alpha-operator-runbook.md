@@ -184,10 +184,16 @@ Deployed proof:
 SMOKE_BASE_URL="$APP_URL" \
 SMOKE_EMAIL="preprovisioned-tester@example.com" \
 SMOKE_PASSWORD="temporary-password" \
-npm run smoke:alpha-trust
+CRON_SECRET="$CRON_SECRET" \
+NEXT_PUBLIC_ALPHA_FEEDBACK_URL="$NEXT_PUBLIC_ALPHA_FEEDBACK_URL" \
+NEXT_PUBLIC_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL" \
+NEXT_PUBLIC_SUPABASE_ANON_KEY="$NEXT_PUBLIC_SUPABASE_ANON_KEY" \
+SUPABASE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY" \
+npm run verify:deployed-alpha
 ```
 
-Do not invite testers until both hosted Supabase verification and the browser smoke pass against the target deployment or a production-like target.
+Do not invite testers until hosted Supabase verification passes and
+`npm run verify:deployed-alpha` passes against the real target deployment.
 
 ## Session Day
 

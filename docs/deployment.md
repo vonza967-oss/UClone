@@ -19,6 +19,7 @@ Why this is the default:
 2. In Vercel project settings, add these environment variables:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NEXT_PUBLIC_ALPHA_FEEDBACK_URL`
    - `SUPABASE_SERVICE_ROLE_KEY`
    - `OPENAI_API_KEY`
    - `CRON_SECRET`
@@ -101,12 +102,14 @@ Minimum staging env separation:
 
 - different `NEXT_PUBLIC_SUPABASE_URL`
 - different `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- different `NEXT_PUBLIC_ALPHA_FEEDBACK_URL`
 - different `SUPABASE_SERVICE_ROLE_KEY`
 - different `OPENAI_API_KEY`
 
 ## Smoke Verification
 
-Run this exact flow against staging before promoting to production:
+Run `npm run verify:deployed-alpha` against staging before promoting to
+production. At minimum, this exact flow must pass against the deployed URL:
 
 1. Sign in with a non-demo account.
 2. Create a new text entry in any section.
@@ -121,6 +124,8 @@ This validates the production-critical path:
 - extraction
 - review approval
 - profile snapshot rendering
+- feedback link reachability
+- worker bearer authentication
 
 ## Supabase RLS Verification
 

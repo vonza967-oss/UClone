@@ -26,6 +26,7 @@
     "supabase:stop": "supabase stop",
     "supabase:env": "tsx scripts/sync-supabase-env.ts",
     "verify:hosted-supabase": "tsx scripts/verify-hosted-supabase.ts",
+    "verify:deployed-alpha": "bash scripts/verify-deployed-alpha.sh",
     "smoke:alpha-trust": "bash scripts/smoke-alpha-trust.sh",
     "smoke:core-loop": "bash scripts/smoke-core-loop.sh",
     "smoke:upload-flow": "bash scripts/smoke-upload-flow.sh",
