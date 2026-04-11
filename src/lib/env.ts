@@ -13,6 +13,7 @@ const placeholderValues = {
   SUPABASE_SERVICE_ROLE_KEY: new Set(["your-supabase-service-role-key"]),
   CRON_SECRET: new Set(["your-cron-secret"]),
   NEXT_PUBLIC_ALPHA_FEEDBACK_URL: new Set(["https://your-feedback-form.example.com"]),
+  NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY: new Set(["your-captcha-site-key"]),
   DATABASE_URL: new Set<string>(),
 } as const;
 
@@ -118,6 +119,8 @@ const ServerEnvSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: requiredEnvString("SUPABASE_SERVICE_ROLE_KEY"),
   CRON_SECRET: optionalEnvString("CRON_SECRET"),
   NEXT_PUBLIC_ALPHA_FEEDBACK_URL: optionalUrlEnvString("NEXT_PUBLIC_ALPHA_FEEDBACK_URL"),
+  NEXT_PUBLIC_AUTH_CAPTCHA_PROVIDER: z.enum(["hcaptcha", "turnstile"]).optional(),
+  NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY: optionalEnvString("NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY"),
   DATABASE_URL: optionalEnvString("DATABASE_URL"),
 }).superRefine((env, ctx) => {
   if (env.EXTRACTION_PROVIDER === "openai" && !env.OPENAI_API_KEY) {
@@ -133,6 +136,24 @@ const ServerEnvSchema = z.object({
       code: "custom",
       path: ["CRON_SECRET"],
       message: "CRON_SECRET must be at least 16 characters long.",
+    });
+  }
+
+  if (env.NEXT_PUBLIC_AUTH_CAPTCHA_PROVIDER && !env.NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY"],
+      message:
+        "NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY is required when NEXT_PUBLIC_AUTH_CAPTCHA_PROVIDER is set.",
+    });
+  }
+
+  if (env.NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY && !env.NEXT_PUBLIC_AUTH_CAPTCHA_PROVIDER) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["NEXT_PUBLIC_AUTH_CAPTCHA_PROVIDER"],
+      message:
+        "NEXT_PUBLIC_AUTH_CAPTCHA_PROVIDER is required when NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY is set.",
     });
   }
 

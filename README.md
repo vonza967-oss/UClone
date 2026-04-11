@@ -174,20 +174,31 @@ Current alpha dependency posture:
 - `drizzle-kit` is a dev-only migration/codegen dependency, but the advisory is fixed rather than accepted: `package.json` overrides only the nested `@esbuild-kit/core-utils` `esbuild` copy to `0.25.12`.
 - `npm audit --audit-level=moderate` is part of `npm run deps:check`.
 
-## Alpha Onboarding
+## Public Signup
 
-The private alpha is invite-only. Do not treat public self-registration as the
-tester path.
+The login screen exposes separate sign-in and sign-up forms in development and
+production. Public signup uses the normal Supabase Auth email/password signup
+path only.
 
-- Operators pre-provision 3-5 tester accounts in Supabase Auth before sessions.
-- Production hides the public registration form and rejects production
-  `/login/register` submissions.
-- Testers sign in with the email and temporary password assigned for their
-  session.
-- Local development still exposes registration so engineers can test auth flows
-  without operator provisioning.
+- `/login/register` calls `supabase.auth.signUp`; it does not call the
+  service-role admin user-creation API.
+- The public route never creates `email_confirm: true` users.
+- Keep Supabase email confirmation enabled for production unless an operator
+  deliberately chooses a lower-friction staging configuration.
+- When confirmation is enabled, the app tells the user to check email before
+  signing in. When confirmation is disabled, Supabase returns a session and the
+  app signs the user in immediately.
+- Configure Supabase Auth redirect URLs so confirmation links can return to the
+  deployed app's `/login` route.
+- For Render or other reverse-proxy hosting, ensure forwarded host/proto headers
+  are present or set `APP_URL` / `PUBLIC_APP_URL` to the public HTTPS origin.
+  Never set either variable to localhost in production.
+- Public signup supports CAPTCHA by passing the provider token through
+  Supabase Auth. Configure `NEXT_PUBLIC_AUTH_CAPTCHA_PROVIDER` and
+  `NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY`, then enable the matching CAPTCHA provider
+  and secret in the Supabase Dashboard.
 
-Operational details live in [`docs/alpha-operator-runbook.md`](/Users/matepetki/Documents/UCLONE/docs/alpha-operator-runbook.md).
+Operational details live in [`docs/alpha-operator-runbook.md`](/Users/matepetki/Documents/UCLONE/docs/alpha-operator-runbook.md), and the rollout checklist lives in [`docs/public-signup-rollout.md`](/Users/matepetki/Documents/UCLONE/docs/public-signup-rollout.md).
 
 ## Feedback Setup
 
@@ -218,6 +229,8 @@ The default deployment target for this repo is **Vercel managed hosting**.
   - `NEXT_PUBLIC_SUPABASE_URL`
   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
   - `NEXT_PUBLIC_ALPHA_FEEDBACK_URL`
+  - `NEXT_PUBLIC_AUTH_CAPTCHA_PROVIDER` with `hcaptcha` or `turnstile` when CAPTCHA is enabled
+  - `NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY` when CAPTCHA is enabled
 - server-only secrets:
   - `SUPABASE_SERVICE_ROLE_KEY` for background or privileged server-side work only
   - `OPENAI_API_KEY`
@@ -233,6 +246,10 @@ Deployment rules:
 - only publish browser-readable values with the `NEXT_PUBLIC_` prefix
 - never expose `SUPABASE_SERVICE_ROLE_KEY` to the client bundle
 - never set `APP_URL` or `PUBLIC_APP_URL` to localhost in production
+- keep Supabase email/password signup enabled for public signup
+- keep Supabase email confirmation enabled for the recommended production posture
+- add the deployed app origin to Supabase Auth URL Configuration before sending users signup links
+- enable Supabase CAPTCHA for public production signup when the provider keys are ready
 - load production and staging secrets from the hosting platform secret store, not from repo env files
 - `DATABASE_URL` is optional for the deployed web runtime and is mainly needed for migration workflows or direct scripts
 
@@ -240,7 +257,8 @@ Deployment rules:
 
 - Set all required secrets in the hosting platform environment-variable store before the first build.
 - Confirm staging and production use different Supabase credentials and different OpenAI API keys.
-- Confirm tester accounts are pre-provisioned before sharing the URL.
+- Confirm public signup is enabled in Supabase Auth and the deployed redirect URL is allow-listed.
+- Confirm the signup CAPTCHA provider is configured in both hosting env vars and the Supabase Dashboard, or explicitly record why the rollout is proceeding without CAPTCHA.
 - Confirm the Alpha feedback link opens the real feedback capture form.
 - Run the alpha smoke flow on staging: sign in, create entry, extract, approve/edit/reject/merge, open the profile page, open a source link, and sign out.
 - Verify Supabase production RLS:
@@ -275,11 +293,15 @@ npm run build
 CRON_SECRET="$CRON_SECRET" NEXT_PUBLIC_ALPHA_FEEDBACK_URL="$NEXT_PUBLIC_ALPHA_FEEDBACK_URL" npm run verify:hosted-supabase
 ```
 
-Then prove the browser path against the deployed target with a pre-provisioned
-tester account:
+Then prove the browser path against the deployed target. Set
+`SMOKE_SIGNUP_EMAIL` to exercise public signup; the verifier still uses
+`SMOKE_EMAIL` / `SMOKE_PASSWORD` for the signed-in product loop:
 
 ```bash
 SMOKE_BASE_URL="https://your-alpha-app.example.com" \
+SMOKE_SIGNUP_EMAIL="signup-smoke@example.com" \
+SMOKE_SIGNUP_PASSWORD="temporary-password" \
+SMOKE_EXPECT_EMAIL_CONFIRMATION=1 \
 SMOKE_EMAIL="tester@example.com" \
 SMOKE_PASSWORD="temporary-password" \
 CRON_SECRET="$CRON_SECRET" \
@@ -302,6 +324,8 @@ npm run start
 
 Then run `npm run smoke:alpha-trust` with
 `SMOKE_BASE_URL=http://127.0.0.1:3200` for local production-like proof only.
+Run `npm run smoke:public-signup` as a separate check when you need to verify
+only the signup form and its post-signup outcome.
 
 ## Observability
 
@@ -369,6 +393,7 @@ npm run db:reset:local
 ## Supabase Integration
 
 - Authentication uses Supabase Auth with SSR-aware cookie handling in [src/lib/supabase/server.ts](/Users/matepetki/Documents/UCLONE/src/lib/supabase/server.ts) and [src/lib/supabase/proxy.ts](/Users/matepetki/Documents/UCLONE/src/lib/supabase/proxy.ts).
+- Public signup uses Supabase Auth `signUp` with optional `captchaToken` and a safe deployed-origin email redirect. It does not use service-role auth admin APIs.
 - Application user profiles are synchronized into the `public.users` table through the signed-in user's own session, so `public.users` stays inside the same RLS model as the rest of the app.
 - User-facing reads and writes go through [src/lib/data.ts](/Users/matepetki/Documents/UCLONE/src/lib/data.ts), which routes runtime traffic to the request-scoped Supabase data client in [src/lib/data-supabase.ts](/Users/matepetki/Documents/UCLONE/src/lib/data-supabase.ts).
 - File uploads go to Supabase Storage through [src/lib/uploads.ts](/Users/matepetki/Documents/UCLONE/src/lib/uploads.ts) with the signed-in user's session after server-side validation of size, extension, MIME compatibility, and UTF-8/text content, then become traceable `uploaded_files` and `raw_entries` rows.
@@ -430,7 +455,7 @@ The demo script is considered healthy when a new tester can complete those steps
 
 ## App Flow
 
-1. Private alpha testers sign in with a pre-provisioned account.
+1. New users create an account from `/login`; returning users sign in from the separate sign-in form.
 2. Add raw entries by writing, pasting, or uploading files into any section.
 3. Run extraction for a section.
 4. Review and approve, edit, or reject memory candidates.
@@ -459,6 +484,7 @@ npm run supabase:stop
 npm run verify:deployed-alpha
 npm run smoke:alpha-trust
 npm run smoke:core-loop
+npm run smoke:public-signup
 npm run smoke:upload-flow
 npm run typecheck
 npm run test

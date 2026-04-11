@@ -4,12 +4,13 @@ Date: 2026-04-11
 
 ## Verdict
 
-No-go for inviting the first 3-5 private alpha testers.
+No-go for inviting the first public-signup alpha testers.
 
 Reason: the deployed verification script was run from this workspace, but the
 current shell and ignored env files still do not provide `SMOKE_BASE_URL` or
-`APP_URL`, `SMOKE_EMAIL`, or `SMOKE_PASSWORD`. The verifier failed before it
-could exercise a public deployed target, worker route, or browser smoke.
+`APP_URL`, `SMOKE_EMAIL`, `SMOKE_PASSWORD`, or public signup smoke variables.
+The verifier failed before it could exercise a public deployed target, worker
+route, or browser smoke.
 
 The previous local production-like and hosted Supabase proofs still stand, but
 they do not replace a browser smoke on the real deployed app.
@@ -29,8 +30,10 @@ Hosting/runtime expectations found in the repo:
   `/api/internal/jobs`.
 - Production startup validates `CRON_SECRET` and
   `NEXT_PUBLIC_ALPHA_FEEDBACK_URL` outside the production build phase.
-- Production login is invite-only; public registration and demo login are
-  blocked in `NODE_ENV=production`.
+- Production login exposes separate sign-in and sign-up forms. Demo login stays
+  development-only.
+- Public signup uses Supabase Auth `signUp` and does not create confirmed users
+  through a service-role fallback.
 
 Required production alpha runtime variables:
 
@@ -38,6 +41,8 @@ Required production alpha runtime variables:
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 NEXT_PUBLIC_ALPHA_FEEDBACK_URL=
+NEXT_PUBLIC_AUTH_CAPTCHA_PROVIDER=
+NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 OPENAI_API_KEY=
 OPENAI_MODEL=gpt-5.4-mini
@@ -82,12 +87,13 @@ Exact checks run on 2026-04-11:
   `scripts/smoke-core-loop.sh` pass `bash -n`.
 - Checked the live process environment for required deployed smoke variables:
   no `APP_URL`, `SMOKE_BASE_URL`, `SMOKE_EMAIL`, `SMOKE_PASSWORD`,
-  `CRON_SECRET`, Supabase, or feedback variables were exported.
+  `SMOKE_SIGNUP_EMAIL`, `CRON_SECRET`, Supabase, or feedback variables were
+  exported.
 - Checked `.env.local` without printing secret values. It contains
   `CRON_SECRET`, `NEXT_PUBLIC_ALPHA_FEEDBACK_URL`,
   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and
   `SUPABASE_SERVICE_ROLE_KEY`; it does not contain `APP_URL`,
-  `SMOKE_BASE_URL`, `SMOKE_EMAIL`, or `SMOKE_PASSWORD`.
+  `SMOKE_BASE_URL`, `SMOKE_EMAIL`, `SMOKE_PASSWORD`, or `SMOKE_SIGNUP_EMAIL`.
 - Ran `npm run toolchain:check` in the active shell. It failed because the
   active shell is Node.js `v24.14.1`, not the pinned Node.js `20.19.x`.
 - Ran
@@ -101,15 +107,20 @@ Exact checks run on 2026-04-11:
 Blocked inputs:
 
 - `SMOKE_BASE_URL` or `APP_URL`: missing from the active shell and `.env.local`
-- `SMOKE_EMAIL`: missing from the active shell and `.env.local`
-- `SMOKE_PASSWORD`: missing from the active shell and `.env.local`
+- `SMOKE_SIGNUP_EMAIL`: missing from the active shell and `.env.local`
+- `SMOKE_SIGNUP_PASSWORD`: missing from the active shell and `.env.local`
+- `SMOKE_EMAIL`: missing from the active shell and `.env.local` for the confirmed-account product-loop smoke
+- `SMOKE_PASSWORD`: missing from the active shell and `.env.local` for the confirmed-account product-loop smoke
 - deployed target confirmation: unavailable
 
 Prepared deployed verification command:
 
 ```bash
 SMOKE_BASE_URL="https://your-real-deployed-alpha-url" \
-SMOKE_EMAIL="preprovisioned-tester@example.com" \
+SMOKE_SIGNUP_EMAIL="signup-smoke@example.com" \
+SMOKE_SIGNUP_PASSWORD="temporary-password" \
+SMOKE_EXPECT_EMAIL_CONFIRMATION=1 \
+SMOKE_EMAIL="confirmed-smoke@example.com" \
 SMOKE_PASSWORD="temporary-password" \
 CRON_SECRET="$CRON_SECRET" \
 NEXT_PUBLIC_ALPHA_FEEDBACK_URL="$NEXT_PUBLIC_ALPHA_FEEDBACK_URL" \
@@ -127,7 +138,9 @@ The deployed verifier performs these checks:
 - confirms `/api/internal/jobs` returns `401` with a wrong bearer token
 - confirms `/api/internal/jobs` returns `200` with `CRON_SECRET` and a JSON
   `runId`
-- signs in to the deployed app with the smoke tester account
+- verifies public signup when `SMOKE_SIGNUP_EMAIL` is set
+- verifies the post-signup outcome matches Supabase email-confirmation posture
+- signs in to the deployed app with a confirmed smoke tester account
 - verifies protected route redirect behavior
 - saves a raw text entry
 - saves a paste-mode raw entry
@@ -169,6 +182,8 @@ Failed in this pass:
 Remaining unverified:
 
 - deployed sign in
+- deployed public signup
+- deployed post-signup confirmation or immediate-session outcome
 - deployed protected route behavior
 - deployed raw entry save
 - deployed paste save
@@ -188,9 +203,9 @@ Remaining unverified:
 
 No-go as of this verification pass.
 
-Go only after the deployed target URL and smoke tester credentials are exported
-in the same shell that runs the verifier, `npm run verify:deployed-alpha` passes
-against the deployed app URL using a real invite-only tester account, and the
+Go only after the deployed target URL, public signup smoke inputs, and confirmed
+smoke tester credentials are exported in the same shell that runs the verifier,
+`npm run verify:deployed-alpha` passes against the deployed app URL, and the
 operator confirms the external feedback form captures submissions.
 
 ## Operator Launch Steps For The First 3-5 Testers
@@ -200,11 +215,13 @@ operator confirms the external feedback form captures submissions.
    variables listed above.
 3. Confirm the deployed app is connected to the intended hosted Supabase project
    and that migrations are applied.
-4. Create one confirmed Supabase Auth account per tester. Do not ask testers to
-   self-register in production.
-5. Create one additional smoke tester account or choose the first tester account
-   for pre-session verification.
-6. Export the deployed verification env vars in the same shell that will run the
+4. Confirm Supabase Auth public signup is enabled, email confirmation is on, and
+   the deployed `/login` redirect URL is allow-listed.
+5. Confirm CAPTCHA is enabled in Supabase and hosting env vars, or record the
+   reason for a CAPTCHA-less limited rollout.
+6. Create or choose one confirmed smoke tester account for product-loop
+   verification.
+7. Export the deployed verification env vars in the same shell that will run the
    verifier. If values live in `.env.local`, source it first and then export the
    deployed-only values:
 
@@ -213,17 +230,20 @@ set -a
 source .env.local
 set +a
 export SMOKE_BASE_URL="https://your-real-deployed-alpha-url"
-export SMOKE_EMAIL="preprovisioned-tester@example.com"
+export SMOKE_SIGNUP_EMAIL="signup-smoke@example.com"
+export SMOKE_SIGNUP_PASSWORD="temporary-password"
+export SMOKE_EXPECT_EMAIL_CONFIRMATION=1
+export SMOKE_EMAIL="confirmed-smoke@example.com"
 export SMOKE_PASSWORD="temporary-password"
 npm run verify:deployed-alpha
 ```
 
-7. Open the deployed app manually, sign in, click `Alpha feedback`, and submit a
+8. Open the deployed app manually, sign up, confirm email if required, sign in,
+   click `Alpha feedback`, and submit a
    short test response to prove the external form captures feedback.
-8. Record the deployed URL, release SHA, Supabase project ref, feedback form URL,
-   smoke tester email, and verification timestamp in operator notes.
-9. Invite only 3-5 testers, sending each tester the deployed URL and their
-   pre-provisioned credentials through a private channel.
-10. During each session, follow `docs/alpha-test-plan.md` and stop the alpha if
+9. Record the deployed URL, release SHA, Supabase project ref, feedback form URL,
+   smoke tester email, signup smoke email, and verification timestamp in operator notes.
+10. Invite the first testers, sending the deployed URL and signup expectations.
+11. During each session, follow `docs/alpha-test-plan.md` and stop the alpha if
     sign-in, source entry, upload, extraction, review, profile source links, or
     feedback submission fails.

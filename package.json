@@ -29,6 +29,7 @@
     "verify:deployed-alpha": "bash scripts/verify-deployed-alpha.sh",
     "smoke:alpha-trust": "bash scripts/smoke-alpha-trust.sh",
     "smoke:core-loop": "bash scripts/smoke-core-loop.sh",
+    "smoke:public-signup": "bash scripts/smoke-public-signup.sh",
     "smoke:upload-flow": "bash scripts/smoke-upload-flow.sh",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

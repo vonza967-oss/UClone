@@ -87,6 +87,18 @@ fi
 
 echo "Verifying deployed alpha target: $APP_URL"
 
+if [[ -n "${SMOKE_SIGNUP_EMAIL:-}" ]]; then
+  SMOKE_BASE_URL="$APP_URL" \
+    SMOKE_SIGNUP_EMAIL="$SMOKE_SIGNUP_EMAIL" \
+    SMOKE_SIGNUP_PASSWORD="${SMOKE_SIGNUP_PASSWORD:-${SMOKE_PASSWORD:-}}" \
+    SMOKE_SIGNUP_NAME="${SMOKE_SIGNUP_NAME:-Public Signup Smoke}" \
+    SMOKE_CAPTCHA_TOKEN="${SMOKE_CAPTCHA_TOKEN:-}" \
+    SMOKE_EXPECT_EMAIL_CONFIRMATION="${SMOKE_EXPECT_EMAIL_CONFIRMATION:-}" \
+    npm run smoke:public-signup
+else
+  echo "Skipping deployed public signup smoke because SMOKE_SIGNUP_EMAIL is not set."
+fi
+
 if ! curl --silent --show-error --fail --location --max-time 20 --head \
   "$NEXT_PUBLIC_ALPHA_FEEDBACK_URL" >/dev/null; then
   curl --silent --show-error --fail --location --max-time 20 \

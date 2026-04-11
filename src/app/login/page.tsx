@@ -1,14 +1,16 @@
 import { redirect } from "next/navigation";
+import Script from "next/script";
 
 import { FormPendingState } from "@/components/form-pending-state";
 import { FormSubmitButton } from "@/components/form-submit-button";
 import { NoticeBanner } from "@/components/notice-banner";
 import { DEMO_USER } from "@/lib/demo";
 import { getCurrentUser } from "@/lib/auth/auth";
+import { getSignupCaptchaConfig } from "@/lib/auth/signup-captcha";
 
 export default async function LoginPage() {
   const user = await getCurrentUser();
-  const allowRegistration = process.env.NODE_ENV !== "production";
+  const captchaConfig = getSignupCaptchaConfig();
 
   if (user) {
     redirect("/app");
@@ -46,9 +48,9 @@ export default async function LoginPage() {
           </div>
 
           <div className="mt-8 rounded-[1.75rem] border border-stone-300/70 bg-white/75 p-5 shadow-sm backdrop-blur">
-            <p className="font-semibold text-stone-900">Private alpha: what a tester should do</p>
+            <p className="font-semibold text-stone-900">What to do first</p>
             <ol className="mt-3 space-y-2 text-sm leading-6 text-stone-700">
-              <li>1. Sign in with the account prepared for your alpha session.</li>
+              <li>1. Create an account or sign in with an existing one.</li>
               <li>2. Let extraction start automatically and inspect the candidate evidence.</li>
               <li>3. Approve or reject the candidate on the review screen.</li>
               <li>4. Open the profile dashboard and verify the source links feel trustworthy.</li>
@@ -94,7 +96,7 @@ export default async function LoginPage() {
                 </div>
               </section>
             ) : null}
-            <div className={allowRegistration ? "grid gap-6 lg:grid-cols-2" : "grid gap-6"}>
+            <div className="grid gap-6 lg:grid-cols-2">
               <form action="/login/sign-in" method="post" className="space-y-4 rounded-[1.5rem] border border-stone-200 bg-stone-50/80 p-5">
                 <div>
                   <p className="font-mono text-xs uppercase tracking-[0.3em] text-stone-500">
@@ -104,7 +106,7 @@ export default async function LoginPage() {
                     Welcome back
                   </h2>
                   <p className="mt-2 text-sm leading-6 text-stone-600">
-                    Use the pre-provisioned Supabase account prepared for your private alpha session.
+                    Use the email and password for an account you have already created.
                   </p>
                 </div>
 
@@ -138,18 +140,30 @@ export default async function LoginPage() {
                 <FormPendingState message="Checking the account and starting the authenticated app session." />
               </form>
 
-              {allowRegistration ? (
               <form action="/login/register" method="post" className="space-y-4 rounded-[1.5rem] border border-[rgba(181,91,62,0.22)] bg-[rgba(255,245,240,0.92)] p-5">
                 <div>
                   <p className="font-mono text-xs uppercase tracking-[0.3em] text-stone-500">
-                    Local registration
+                    Sign up
                   </p>
                   <h2 className="mt-2 font-display text-2xl text-stone-950">
                     Create account
                   </h2>
                   <p className="mt-2 text-sm leading-6 text-stone-600">
-                    Available for local development only. Production alpha testers should use operator-provisioned accounts.
+                    Public signup uses Supabase Auth. If email confirmation is required,
+                    check your inbox before signing in.
                   </p>
+                </div>
+
+                <div className="hidden" aria-hidden="true">
+                  <label>
+                    Website
+                    <input
+                      name="signup_website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                    />
+                  </label>
                 </div>
 
                 <label className="block space-y-2">
@@ -183,27 +197,32 @@ export default async function LoginPage() {
                   />
                 </label>
 
+                {captchaConfig ? (
+                  <div className="space-y-3">
+                    <Script src={captchaConfig.scriptSrc} strategy="afterInteractive" />
+                    <div
+                      className={captchaConfig.widgetClassName}
+                      data-sitekey={captchaConfig.siteKey}
+                    />
+                    <p className="text-xs leading-5 text-stone-600">
+                      CAPTCHA helps protect public signup from automated abuse.
+                    </p>
+                  </div>
+                ) : (
+                  <p className="rounded-2xl border border-stone-300 bg-white/70 px-4 py-3 text-xs leading-5 text-stone-600">
+                    This environment is using Supabase email checks and rate limits.
+                    CAPTCHA can be enabled before wider public rollout.
+                  </p>
+                )}
+
                 <FormSubmitButton
                   pendingLabel="Creating account..."
                   className="w-full rounded-full bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[var(--accent-deep)]"
                 >
                   Create account
                 </FormSubmitButton>
-                <FormPendingState message="Creating the account and preparing the authenticated workspace." />
+                <FormPendingState message="Creating the account through Supabase Auth." />
               </form>
-              ) : (
-                <section className="rounded-[1.5rem] border border-[rgba(181,91,62,0.22)] bg-[rgba(255,245,240,0.92)] p-5">
-                  <p className="font-mono text-xs uppercase tracking-[0.3em] text-stone-500">
-                    Invite-only alpha
-                  </p>
-                  <h2 className="mt-2 font-display text-2xl text-stone-950">
-                    Accounts are prepared before each session.
-                  </h2>
-                  <p className="mt-2 text-sm leading-6 text-stone-600">
-                    Public signup is not the alpha path. Ask the operator for the email and temporary password assigned to your session.
-                  </p>
-                </section>
-              )}
             </div>
           </div>
         </section>

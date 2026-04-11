@@ -129,4 +129,43 @@ describe("parseServerEnv", () => {
       }),
     ).toThrow(/NEXT_PUBLIC_ALPHA_FEEDBACK_URL must use http or https/);
   });
+
+  it("accepts optional public signup CAPTCHA configuration", () => {
+    const env = parseServerEnv({
+      NEXT_PUBLIC_SUPABASE_URL: "https://project.supabase.co",
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-anon-key",
+      SUPABASE_SERVICE_ROLE_KEY: "test-service-role-key",
+      CRON_SECRET: "test-cron-secret-1234",
+      NEXT_PUBLIC_ALPHA_FEEDBACK_URL: "https://forms.example.com/uclone-alpha",
+      NEXT_PUBLIC_AUTH_CAPTCHA_PROVIDER: "turnstile",
+      NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY: "0x4AAAAAA-public-site-key",
+    });
+
+    expect(env.NEXT_PUBLIC_AUTH_CAPTCHA_PROVIDER).toBe("turnstile");
+    expect(env.NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY).toBe("0x4AAAAAA-public-site-key");
+  });
+
+  it("rejects partial public signup CAPTCHA configuration", () => {
+    expect(() =>
+      parseServerEnv({
+        NEXT_PUBLIC_SUPABASE_URL: "https://project.supabase.co",
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-anon-key",
+        SUPABASE_SERVICE_ROLE_KEY: "test-service-role-key",
+        CRON_SECRET: "test-cron-secret-1234",
+        NEXT_PUBLIC_ALPHA_FEEDBACK_URL: "https://forms.example.com/uclone-alpha",
+        NEXT_PUBLIC_AUTH_CAPTCHA_PROVIDER: "hcaptcha",
+      }),
+    ).toThrow(/NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY is required/);
+
+    expect(() =>
+      parseServerEnv({
+        NEXT_PUBLIC_SUPABASE_URL: "https://project.supabase.co",
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-anon-key",
+        SUPABASE_SERVICE_ROLE_KEY: "test-service-role-key",
+        CRON_SECRET: "test-cron-secret-1234",
+        NEXT_PUBLIC_ALPHA_FEEDBACK_URL: "https://forms.example.com/uclone-alpha",
+        NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY: "your-captcha-site-key",
+      }),
+    ).toThrow(/NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY still uses the placeholder/);
+  });
 });

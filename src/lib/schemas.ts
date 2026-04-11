@@ -27,6 +27,8 @@ export const UserRegistrationSchema = z.object({
   name: z.string().trim().min(2).max(80),
   email: z.email().trim().toLowerCase(),
   password: z.string().min(8).max(128),
+  emailRedirectTo: z.url().optional(),
+  captchaToken: z.string().trim().min(1).max(4096).optional(),
 });
 
 export const UserSignInSchema = z.object({

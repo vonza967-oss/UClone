@@ -1,5 +1,6 @@
 export type ErrorCode =
   | "auth_failed"
+  | "captcha_failed"
   | "db_query_failed"
   | "db_write_failed"
   | "upload_failed"
@@ -18,6 +19,7 @@ type AppErrorOptions = {
 
 const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   auth_failed: "We couldn't complete that authentication request.",
+  captcha_failed: "Please complete the CAPTCHA challenge and try again.",
   db_query_failed: "We couldn't load the requested data.",
   db_write_failed: "We couldn't save that change.",
   upload_failed: "We couldn't finish the upload.",

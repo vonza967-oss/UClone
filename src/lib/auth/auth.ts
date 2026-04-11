@@ -8,7 +8,7 @@ import { shouldUseSupabaseDataApi } from "@/lib/db/runtime";
 import { getDb } from "@/lib/db/client";
 import { authUsers, users } from "@/lib/db/schema";
 import { findUserById, upsertUserRecord } from "@/lib/data-supabase";
-import { withDbQueryError, withDbWriteError } from "@/lib/errors";
+import { AppError, withDbQueryError, withDbWriteError } from "@/lib/errors";
 import { logServerError, logServerInfo } from "@/lib/observability";
 import { UserRegistrationSchema, UserSignInSchema } from "@/lib/schemas";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -153,6 +153,8 @@ export async function registerUser(rawInput: unknown) {
     email: input.email,
     password: input.password,
     options: {
+      emailRedirectTo: input.emailRedirectTo,
+      captchaToken: input.captchaToken,
       data: {
         name: input.name,
       },
@@ -164,20 +166,40 @@ export async function registerUser(rawInput: unknown) {
       logServerError("auth.register.email_rate_limited", {
         error_code: error.code,
       });
-      throw new Error("Email signups are temporarily rate limited. Please try again later.");
+      throw new AppError(
+        "rate_limited",
+        "Email signups are temporarily rate limited. Please try again later.",
+      );
+    }
+
+    if (error instanceof AuthApiError && error.code === "captcha_failed") {
+      logServerError("auth.register.captcha_failed", {
+        error_code: error.code,
+      });
+      throw new AppError("captcha_failed");
+    }
+
+    if (error instanceof AuthApiError && error.code === "signup_disabled") {
+      logServerError("auth.register.signup_disabled", {
+        error_code: error.code,
+      });
+      throw new AppError(
+        "auth_failed",
+        "Public signup is not enabled for this Supabase project yet.",
+      );
     }
 
     logServerError("auth.register.failed", {
       error_code: "auth_failed",
     });
-    throw new Error(normalizeAuthError(error, "Could not create the account."));
+    throw new AppError("auth_failed", "Could not create the account.");
   }
 
   if (!data.user?.email) {
     logServerError("auth.register.failed", {
       error_code: "auth_failed",
     });
-    throw new Error("Supabase did not return a user record for this registration.");
+    throw new AppError("auth_failed", "Could not create the account.");
   }
 
   logServerInfo("auth.register.succeeded", {

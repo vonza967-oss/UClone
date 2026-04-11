@@ -20,6 +20,8 @@ Why this is the default:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `NEXT_PUBLIC_ALPHA_FEEDBACK_URL`
+   - `NEXT_PUBLIC_AUTH_CAPTCHA_PROVIDER` if signup CAPTCHA is enabled
+   - `NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY` if signup CAPTCHA is enabled
    - `SUPABASE_SERVICE_ROLE_KEY`
    - `OPENAI_API_KEY`
    - `CRON_SECRET`
@@ -37,6 +39,41 @@ Notes:
 - `SUPABASE_SERVICE_ROLE_KEY` is reserved for privileged or background-only operations such as durable extraction processing, embedding job processing, local seeding, operator maintenance, and explicit cleanup/reset flows.
 - `DATABASE_URL` is optional for the deployed app runtime and is mainly needed for migrations or direct scripts.
 - If you want to run SQL migrations from CI instead of the Supabase dashboard/CLI on an operator machine, provide `DATABASE_URL` only to that migration job.
+- Public signup must remain on the normal Supabase Auth signup path. Do not add a public service-role fallback or any route that creates already-confirmed users.
+- Recommended production auth posture: enable email/password signup, keep email confirmation on, allow-list the deployed app origin in Supabase Auth URL Configuration, and enable CAPTCHA before broad public rollout.
+
+### Public signup and Supabase Auth
+
+Required Supabase Dashboard settings:
+
+1. Authentication > Providers > Email: enable the Email provider.
+2. Authentication > Providers > Email: enable user signup.
+3. Authentication > Providers > Email: keep Confirm email enabled for production.
+4. Authentication > URL Configuration: set Site URL to the deployed HTTPS origin.
+5. Authentication > URL Configuration: add the deployed `/login` URL and any staging/preview origins that should receive confirmation redirects.
+6. Authentication > Bot and Abuse Protection, or the current Supabase Auth CAPTCHA panel: enable the CAPTCHA provider if using CAPTCHA.
+
+CAPTCHA env vars:
+
+```env
+NEXT_PUBLIC_AUTH_CAPTCHA_PROVIDER=hcaptcha
+NEXT_PUBLIC_AUTH_CAPTCHA_SITE_KEY=your-public-site-key
+```
+
+Use `NEXT_PUBLIC_AUTH_CAPTCHA_PROVIDER=turnstile` for Cloudflare Turnstile.
+The matching provider secret is configured only in the Supabase Dashboard, not
+in this app. The app forwards `h-captcha-response`,
+`cf-turnstile-response`, or a smoke-test `captchaToken` field to
+`supabase.auth.signUp`.
+
+Render/self-host redirect rule:
+
+- Prefer forwarded `x-forwarded-host` and `x-forwarded-proto` headers from the
+  proxy.
+- If forwarded headers are unavailable, set `APP_URL` or `PUBLIC_APP_URL` to the
+  public HTTPS origin.
+- Production origin resolution rejects localhost and placeholder hosts instead
+  of silently creating localhost confirmation redirects.
 
 ### Minimal background-worker setup
 
@@ -109,17 +146,23 @@ Minimum staging env separation:
 ## Smoke Verification
 
 Run `npm run verify:deployed-alpha` against staging before promoting to
-production. At minimum, this exact flow must pass against the deployed URL:
+production. Include `SMOKE_SIGNUP_EMAIL` to verify the public signup path. At
+minimum, this exact flow must pass against the deployed URL:
 
-1. Sign in with a non-demo account.
-2. Create a new text entry in any section.
-3. Confirm extraction starts automatically for that section.
-4. Approve one candidate.
-5. Open the profile page and confirm the approved memory is reflected there.
+1. Create an account from the public signup form.
+2. Confirm the post-signup result matches Supabase configuration: either a
+   check-email notice or an immediate signed-in session.
+3. Sign in with a confirmed non-demo account.
+4. Create a new text entry in any section.
+5. Confirm extraction starts automatically for that section.
+6. Approve one candidate.
+7. Open the profile page and confirm the approved memory is reflected there.
 
 This validates the production-critical path:
 
 - auth
+- public signup
+- signup confirmation messaging
 - entry persistence
 - extraction
 - review approval
