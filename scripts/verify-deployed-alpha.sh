@@ -35,6 +35,11 @@ try {
 }
 
 const localHosts = new Set(["localhost", "127.0.0.1", "0.0.0.0", "::1"]);
+const placeholderHosts = new Set([
+  "your-app.onrender.com",
+  "your-alpha-app.example.com",
+  "your-real-deployed-alpha-url",
+]);
 if (!["http:", "https:"].includes(url.protocol)) {
   console.error("SMOKE_BASE_URL/APP_URL must use http or https.");
   process.exit(1);
@@ -42,6 +47,11 @@ if (!["http:", "https:"].includes(url.protocol)) {
 
 if (localHosts.has(url.hostname) || url.hostname.endsWith(".localhost")) {
   console.error("SMOKE_BASE_URL/APP_URL must be a real deployed target, not localhost.");
+  process.exit(1);
+}
+
+if (placeholderHosts.has(url.hostname) || url.hostname.endsWith(".example.com")) {
+  console.error("SMOKE_BASE_URL/APP_URL still points at a placeholder; replace it with the real deployed app URL.");
   process.exit(1);
 }
 NODE

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import type { ExtractionStatus, Section } from "@/lib/constants";
 import type { ExtractionJobDisposition } from "@/lib/extraction/jobs-shared";
+import { appRedirect } from "@/lib/http";
 import { buildNoticeHref } from "@/lib/utils";
 
 export type InAppMutationResponse = {
@@ -37,22 +38,19 @@ export function mutationJson(
 }
 
 export function mutationRedirect(
-  request: Request,
+  _request: Request,
   pathname: string,
   response: InAppMutationResponse,
 ) {
   const notice = response.notice;
 
-  return NextResponse.redirect(
-    new URL(
-      buildNoticeHref(pathname, notice.message, notice.kind, {
-        context: notice.context,
-        section: notice.section ?? undefined,
-        actionHref: notice.actionHref ?? undefined,
-        actionLabel: notice.actionLabel ?? undefined,
-      }),
-      request.url,
-    ),
+  return appRedirect(
+    buildNoticeHref(pathname, notice.message, notice.kind, {
+      context: notice.context,
+      section: notice.section ?? undefined,
+      actionHref: notice.actionHref ?? undefined,
+      actionLabel: notice.actionLabel ?? undefined,
+    }),
     303,
   );
 }

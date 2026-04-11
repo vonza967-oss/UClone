@@ -42,6 +42,7 @@ Rules:
 
 - `CRON_SECRET` must be non-placeholder and at least 16 characters.
 - `NEXT_PUBLIC_ALPHA_FEEDBACK_URL` must be an `http` or `https` URL for a real feedback capture form.
+- `APP_URL` or `PUBLIC_APP_URL` may be set as a public-origin fallback for self-hosted or Render deployments, but must never be localhost in production.
 - Do not put `SUPABASE_SERVICE_ROLE_KEY`, `OPENAI_API_KEY`, or `CRON_SECRET` in any browser-readable `NEXT_PUBLIC_` variable.
 - `DATABASE_URL` is optional for the deployed web runtime and should only be used for migration or direct maintenance workflows.
 
@@ -199,7 +200,8 @@ npm run verify:deployed-alpha
 Run this from a shell using Node.js `20.19.x` and npm `10.8.x`. The verifier
 does not read `.env.local` by itself, so `APP_URL` or `SMOKE_BASE_URL`,
 `SMOKE_EMAIL`, and `SMOKE_PASSWORD` must be visible in the same shell process
-that runs the command.
+that runs the command. Placeholder targets such as `https://your-app.onrender.com`
+are rejected before browser checks begin.
 
 Do not invite testers until hosted Supabase verification passes and
 `npm run verify:deployed-alpha` passes against the real target deployment.

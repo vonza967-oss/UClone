@@ -225,12 +225,14 @@ The default deployment target for this repo is **Vercel managed hosting**.
 - server runtime config:
   - `OPENAI_MODEL`
   - `EXTRACTION_PROVIDER`
+  - `APP_URL` or `PUBLIC_APP_URL` as an optional public-origin fallback for self-hosted or Render deployments when forwarded headers are unavailable
   - `UCLONE_TELEMETRY_DISABLED` if you want telemetry off
 
 Deployment rules:
 
 - only publish browser-readable values with the `NEXT_PUBLIC_` prefix
 - never expose `SUPABASE_SERVICE_ROLE_KEY` to the client bundle
+- never set `APP_URL` or `PUBLIC_APP_URL` to localhost in production
 - load production and staging secrets from the hosting platform secret store, not from repo env files
 - `DATABASE_URL` is optional for the deployed web runtime and is mainly needed for migration workflows or direct scripts
 

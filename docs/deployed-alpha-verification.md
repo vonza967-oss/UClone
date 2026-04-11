@@ -62,6 +62,8 @@ Localhost-only assumption check:
 - Added `npm run verify:deployed-alpha`, which refuses localhost, `127.0.0.1`,
   `0.0.0.0`, and `.localhost` targets so the final pass cannot accidentally
   validate only a local server.
+- The deployed verifier also rejects placeholder targets such as
+  `https://your-app.onrender.com` before it starts worker or browser checks.
 - Fixed the core smoke script's `SMOKE_BASE_URL` env handoff so it can target a
   deployed URL consistently.
 
