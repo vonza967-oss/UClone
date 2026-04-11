@@ -1,0 +1,48 @@
+{
+  "section": "goals",
+  "candidates": [
+    {
+      "kind": "goal",
+      "label": "Primary goal",
+      "value": "Primary goal: I want to launch a private demo for early testers this quarter",
+      "confidence": 0.78,
+      "confidence_rationale": "Consolidated from 2 supporting excerpts that describe the same memory.",
+      "source_entry_id": "55555555-5555-4555-8555-111111111111",
+      "source_excerpt": "Primary goal: I want to launch a private demo for early testers this quarter",
+      "evidence": [
+        {
+          "raw_entry_id": "55555555-5555-4555-8555-111111111111",
+          "source_excerpt": "Primary goal: I want to launch a private demo for early testers this quarter",
+          "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory."
+        },
+        {
+          "raw_entry_id": "55555555-5555-4555-8555-111111111111",
+          "source_excerpt": "Primary goal: I want to launch a private demo for early testers this quarter.",
+          "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory."
+        }
+      ],
+      "needs_user_confirmation": false,
+      "signal": "confirmed",
+      "review_flag_hint": "duplicate"
+    },
+    {
+      "kind": "goal",
+      "label": "Primary goal",
+      "value": "Primary goal: I want to launch a private demo for early testers soon this quarter.",
+      "confidence": 0.78,
+      "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory.",
+      "source_entry_id": "55555555-5555-4555-8555-222222222222",
+      "source_excerpt": "Primary goal: I want to launch a private demo for early testers soon this quarter.",
+      "evidence": [
+        {
+          "raw_entry_id": "55555555-5555-4555-8555-222222222222",
+          "source_excerpt": "Primary goal: I want to launch a private demo for early testers soon this quarter.",
+          "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory."
+        }
+      ],
+      "needs_user_confirmation": false,
+      "signal": "confirmed",
+      "review_flag_hint": "standard"
+    }
+  ]
+}

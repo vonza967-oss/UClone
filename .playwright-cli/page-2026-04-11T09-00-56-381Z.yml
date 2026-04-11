@@ -1,0 +1,25 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - paragraph [ref=e7]: Understanding only
+          - heading "UClone Core" [level=1] [ref=e8]
+        - generic [ref=e9]:
+          - generic [ref=e10]:
+            - link "Overview" [ref=e11] [cursor=pointer]:
+              - /url: /app
+            - link "Entries" [ref=e12] [cursor=pointer]:
+              - /url: /app/entries
+            - link "Review" [ref=e13] [cursor=pointer]:
+              - /url: /app/review
+            - link "Profile" [ref=e14] [cursor=pointer]:
+              - /url: /app/profile
+          - generic [ref=e15]:
+            - generic [ref=e16]: Signed in as Round 3 User
+            - button "Log out" [ref=e18]
+    - main [ref=e19]:
+      - generic [ref=e22]:
+        - paragraph [ref=e23]: Loading
+        - paragraph [ref=e24]: Preparing the current user state, latest extraction jobs, and approved memory snapshot.
+  - alert [ref=e41]

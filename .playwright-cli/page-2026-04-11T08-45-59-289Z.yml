@@ -1,0 +1,205 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - paragraph [ref=e7]: Understanding only
+          - heading "UClone Core" [level=1] [ref=e8]
+        - generic [ref=e9]:
+          - generic [ref=e10]:
+            - link "Overview" [ref=e11] [cursor=pointer]:
+              - /url: /app
+            - link "Entries" [ref=e12] [cursor=pointer]:
+              - /url: /app/entries
+            - link "Review" [ref=e13] [cursor=pointer]:
+              - /url: /app/review
+            - link "Profile" [ref=e14] [cursor=pointer]:
+              - /url: /app/profile
+          - generic [ref=e15]:
+            - generic [ref=e16]: Signed in as Round 3 User
+            - button "Log out" [ref=e18]
+    - main [ref=e19]:
+      - generic [ref=e21]:
+        - generic [ref=e23]:
+          - generic [ref=e24]:
+            - paragraph [ref=e25]: Private alpha overview
+            - heading "The core loop is visible, traceable, and ready for a first-time tester." [level=2] [ref=e26]
+            - paragraph [ref=e27]: UClone Core only understands the user. Raw entries stay as source records, extraction proposes candidates with evidence and confidence, review controls what becomes durable memory, and the profile is generated from approved memory only.
+            - generic [ref=e28]:
+              - generic [ref=e29]: Every durable memory stays editable and deletable.
+              - generic [ref=e30]: Evidence links point back to the exact source trail.
+              - generic [ref=e31]: Nothing writes long-term memory without review.
+            - generic [ref=e32]:
+              - link "Start by adding source material" [ref=e33] [cursor=pointer]:
+                - /url: /app/entries
+              - link "Inspect approved evidence" [ref=e34] [cursor=pointer]:
+                - /url: /app/profile
+          - generic [ref=e35]:
+            - generic [ref=e36]:
+              - paragraph [ref=e37]: Current profile
+              - paragraph [ref=e38]: No approved memories yet.
+              - paragraph [ref=e39]: "Spotlight: No highlights yet."
+              - paragraph [ref=e40]: Snapshot version 1 · Apr 11, 2026, 10:45 AM
+            - generic [ref=e41]:
+              - paragraph [ref=e42]: What to expect in alpha
+              - list [ref=e43]:
+                - listitem [ref=e44]: Small text-like uploads work best for first-pass testing.
+                - listitem [ref=e45]: Use review to approve, merge, edit, or reject every candidate.
+                - listitem [ref=e46]: The profile becomes more useful as approved evidence accumulates.
+        - generic [ref=e47]:
+          - generic [ref=e48]:
+            - paragraph [ref=e49]: Raw entries
+            - paragraph [ref=e50]: "0"
+          - generic [ref=e51]:
+            - paragraph [ref=e52]: Ready to extract
+            - paragraph [ref=e53]: "0"
+          - generic [ref=e54]:
+            - paragraph [ref=e55]: Pending review
+            - paragraph [ref=e56]: "0"
+          - generic [ref=e57]:
+            - paragraph [ref=e58]: Approved memories
+            - paragraph [ref=e59]: "0"
+        - generic [ref=e60]:
+          - generic [ref=e61]:
+            - generic [ref=e62]:
+              - generic [ref=e63]:
+                - paragraph [ref=e64]: Guided first run
+                - heading "Four steps to complete the full loop" [level=3] [ref=e65]
+              - link "Open entries" [ref=e66] [cursor=pointer]:
+                - /url: /app/entries
+            - generic [ref=e67]:
+              - article [ref=e68]:
+                - generic [ref=e69]:
+                  - generic [ref=e70]:
+                    - paragraph [ref=e71]: Step 1
+                    - heading "Add at least one raw entry" [level=4] [ref=e72]
+                  - generic [ref=e73]: Next
+                - paragraph [ref=e74]: Start in Entries with a short typed note or a small text-like upload.
+                - link "Open entries" [ref=e75] [cursor=pointer]:
+                  - /url: /app/entries
+              - article [ref=e76]:
+                - generic [ref=e77]:
+                  - generic [ref=e78]:
+                    - paragraph [ref=e79]: Step 2
+                    - heading "Run extraction" [level=4] [ref=e80]
+                  - generic [ref=e81]: Next
+                - paragraph [ref=e82]: Extraction turns raw source material into reviewable memory candidates.
+                - link "Inspect extraction state" [ref=e83] [cursor=pointer]:
+                  - /url: /app/entries
+              - article [ref=e84]:
+                - generic [ref=e85]:
+                  - generic [ref=e86]:
+                    - paragraph [ref=e87]: Step 3
+                    - heading "Review candidates" [level=4] [ref=e88]
+                  - generic [ref=e89]: Next
+                - paragraph [ref=e90]: Nothing becomes durable memory until a human review step happens here.
+                - link "Review screen" [ref=e91] [cursor=pointer]:
+                  - /url: /app/review
+              - article [ref=e92]:
+                - generic [ref=e93]:
+                  - generic [ref=e94]:
+                    - paragraph [ref=e95]: Step 4
+                    - heading "Inspect the approved profile" [level=4] [ref=e96]
+                  - generic [ref=e97]: Next
+                - paragraph [ref=e98]: The profile only becomes meaningful after approved memory exists.
+                - link "Open profile" [ref=e99] [cursor=pointer]:
+                  - /url: /app/profile
+          - generic [ref=e100]:
+            - generic [ref=e101]:
+              - generic [ref=e102]:
+                - paragraph [ref=e103]: Section coverage
+                - heading "Raw input, extraction readiness, and approved memory" [level=3] [ref=e104]
+              - link "Manage entries" [ref=e105] [cursor=pointer]:
+                - /url: /app/entries
+            - generic [ref=e106]:
+              - generic [ref=e107]:
+                - generic [ref=e108]:
+                  - heading "Identity" [level=4] [ref=e109]
+                  - generic [ref=e110]: 0 entries
+                - paragraph [ref=e111]: 0 approved memories
+                - paragraph [ref=e112]: This section still needs source material.
+                - link "Open Identity" [ref=e113] [cursor=pointer]:
+                  - /url: /app/entries#section-identity
+              - generic [ref=e114]:
+                - generic [ref=e115]:
+                  - heading "Values" [level=4] [ref=e116]
+                  - generic [ref=e117]: 0 entries
+                - paragraph [ref=e118]: 0 approved memories
+                - paragraph [ref=e119]: This section still needs source material.
+                - link "Open Values" [ref=e120] [cursor=pointer]:
+                  - /url: /app/entries#section-values
+              - generic [ref=e121]:
+                - generic [ref=e122]:
+                  - heading "Communication" [level=4] [ref=e123]
+                  - generic [ref=e124]: 0 entries
+                - paragraph [ref=e125]: 0 approved memories
+                - paragraph [ref=e126]: This section still needs source material.
+                - link "Open Communication" [ref=e127] [cursor=pointer]:
+                  - /url: /app/entries#section-communication
+              - generic [ref=e128]:
+                - generic [ref=e129]:
+                  - heading "Preferences" [level=4] [ref=e130]
+                  - generic [ref=e131]: 0 entries
+                - paragraph [ref=e132]: 0 approved memories
+                - paragraph [ref=e133]: This section still needs source material.
+                - link "Open Preferences" [ref=e134] [cursor=pointer]:
+                  - /url: /app/entries#section-preferences
+              - generic [ref=e135]:
+                - generic [ref=e136]:
+                  - heading "Goals" [level=4] [ref=e137]
+                  - generic [ref=e138]: 0 entries
+                - paragraph [ref=e139]: 0 approved memories
+                - paragraph [ref=e140]: This section still needs source material.
+                - link "Open Goals" [ref=e141] [cursor=pointer]:
+                  - /url: /app/entries#section-goals
+              - generic [ref=e142]:
+                - generic [ref=e143]:
+                  - heading "People" [level=4] [ref=e144]
+                  - generic [ref=e145]: 0 entries
+                - paragraph [ref=e146]: 0 approved memories
+                - paragraph [ref=e147]: This section still needs source material.
+                - link "Open People" [ref=e148] [cursor=pointer]:
+                  - /url: /app/entries#section-people
+              - generic [ref=e149]:
+                - generic [ref=e150]:
+                  - heading "Work Study" [level=4] [ref=e151]
+                  - generic [ref=e152]: 0 entries
+                - paragraph [ref=e153]: 0 approved memories
+                - paragraph [ref=e154]: This section still needs source material.
+                - link "Open Work Study" [ref=e155] [cursor=pointer]:
+                  - /url: /app/entries#section-work-study
+              - generic [ref=e156]:
+                - generic [ref=e157]:
+                  - heading "Timeline" [level=4] [ref=e158]
+                  - generic [ref=e159]: 0 entries
+                - paragraph [ref=e160]: 0 approved memories
+                - paragraph [ref=e161]: This section still needs source material.
+                - link "Open Timeline" [ref=e162] [cursor=pointer]:
+                  - /url: /app/entries#section-timeline
+              - generic [ref=e163]:
+                - generic [ref=e164]:
+                  - heading "Vault" [level=4] [ref=e165]
+                  - generic [ref=e166]: 0 entries
+                - paragraph [ref=e167]: 0 approved memories
+                - paragraph [ref=e168]: This section still needs source material.
+                - link "Open Vault" [ref=e169] [cursor=pointer]:
+                  - /url: /app/entries#section-vault
+        - generic [ref=e170]:
+          - generic [ref=e172]:
+            - paragraph [ref=e173]: Alpha trust cues
+            - generic [ref=e174]:
+              - generic [ref=e175]:
+                - paragraph [ref=e176]: Evidence-backed review
+                - paragraph [ref=e177]: Every candidate keeps evidence snippets and source-entry links before approval.
+              - generic [ref=e178]:
+                - paragraph [ref=e179]: Editable durable memory
+                - paragraph [ref=e180]: Approved memories can be edited or deleted later from the profile dashboard.
+              - generic [ref=e181]:
+                - paragraph [ref=e182]: Provenance stays visible
+                - paragraph [ref=e183]: The profile dashboard links back to source entries so testers can audit the model.
+          - generic [ref=e184]:
+            - paragraph [ref=e185]: Recent extraction jobs
+            - generic [ref=e187]:
+              - paragraph [ref=e188]: No jobs have run yet
+              - paragraph [ref=e189]: Add source material on the entries page, then run extraction for the section you want to test first.
+  - alert [ref=e190]

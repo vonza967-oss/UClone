@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   title: "UClone Core",
   description:
     "Structured, evidence-backed memory capture for understanding the user.",
+  applicationName: "UClone Core",
+  manifest: "/manifest.webmanifest",
 };
 
 export default function RootLayout({

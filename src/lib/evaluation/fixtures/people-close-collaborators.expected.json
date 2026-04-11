@@ -1,0 +1,43 @@
+{
+  "section": "people",
+  "candidates": [
+    {
+      "kind": "person",
+      "label": "Primary collaborator",
+      "value": "Primary collaborator: Maya is my product manager and regular thought partner",
+      "confidence": 0.78,
+      "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory.",
+      "source_entry_id": "66666666-6666-4666-8666-111111111111",
+      "source_excerpt": "Primary collaborator: Maya is my product manager and regular thought partner",
+      "evidence": [
+        {
+          "raw_entry_id": "66666666-6666-4666-8666-111111111111",
+          "source_excerpt": "Primary collaborator: Maya is my product manager and regular thought partner",
+          "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory."
+        }
+      ],
+      "needs_user_confirmation": false,
+      "signal": "confirmed",
+      "review_flag_hint": "standard"
+    },
+    {
+      "kind": "person",
+      "label": "Family support",
+      "value": "Family support: Lena is my sister and I usually ask her for plain-language feedback.",
+      "confidence": 0.78,
+      "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory.",
+      "source_entry_id": "66666666-6666-4666-8666-111111111111",
+      "source_excerpt": "Family support: Lena is my sister and I usually ask her for plain-language feedback.",
+      "evidence": [
+        {
+          "raw_entry_id": "66666666-6666-4666-8666-111111111111",
+          "source_excerpt": "Family support: Lena is my sister and I usually ask her for plain-language feedback.",
+          "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory."
+        }
+      ],
+      "needs_user_confirmation": false,
+      "signal": "confirmed",
+      "review_flag_hint": "standard"
+    }
+  ]
+}

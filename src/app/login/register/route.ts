@@ -1,20 +1,28 @@
 import { registerUser } from "@/lib/auth/auth";
+import { getUserFacingMessage } from "@/lib/errors";
 import { redirectWithNotice } from "@/lib/http";
 
 export async function POST(request: Request) {
   const formData = await request.formData();
 
   try {
-    await registerUser({
+    const result = await registerUser({
       name: formData.get("name"),
       email: formData.get("email"),
       password: formData.get("password"),
     });
 
+    if (result.requiresEmailConfirmation) {
+      return redirectWithNotice(
+        request,
+        "/login",
+        "Account created. Confirm the email address in Supabase before signing in.",
+      );
+    }
+
     return redirectWithNotice(request, "/app", "Account created successfully.");
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Could not create the account.";
+    const message = getUserFacingMessage(error, "Could not create the account.");
     return redirectWithNotice(request, "/login", message, "error");
   }
 }

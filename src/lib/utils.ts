@@ -29,13 +29,39 @@ export function formatDateTime(date: Date | string | null | undefined) {
   }).format(resolved);
 }
 
-export function buildNoticeHref(pathname: string, message: string, kind: "success" | "error" = "success") {
-  const params = new URLSearchParams({
-    notice: message,
-    noticeType: kind,
-  });
+export function buildNoticeHref(
+  pathname: string,
+  message: string,
+  kind: "success" | "error" = "success",
+  options: {
+    actionHref?: string;
+    actionLabel?: string;
+    context?: string;
+    section?: string;
+  } = {},
+) {
+  const url = new URL(pathname, "https://uclone.local");
 
-  return `${pathname}?${params.toString()}`;
+  url.searchParams.set("notice", message);
+  url.searchParams.set("noticeType", kind);
+
+  if (options.actionHref) {
+    url.searchParams.set("noticeActionHref", options.actionHref);
+  }
+
+  if (options.actionLabel) {
+    url.searchParams.set("noticeActionLabel", options.actionLabel);
+  }
+
+  if (options.context) {
+    url.searchParams.set("noticeContext", options.context);
+  }
+
+  if (options.section) {
+    url.searchParams.set("noticeSection", options.section);
+  }
+
+  return `${url.pathname}${url.search}${url.hash}`;
 }
 
 export function takeSnippet(value: string, limit = 220) {

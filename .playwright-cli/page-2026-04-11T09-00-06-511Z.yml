@@ -1,0 +1,595 @@
+- generic [ref=e1]:
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - paragraph [ref=e7]: Understanding only
+          - heading "UClone Core" [level=1] [ref=e8]
+        - generic [ref=e9]:
+          - generic [ref=e10]:
+            - link "Overview" [ref=e11] [cursor=pointer]:
+              - /url: /app
+            - link "Entries" [ref=e12] [cursor=pointer]:
+              - /url: /app/entries
+            - link "Review" [ref=e13] [cursor=pointer]:
+              - /url: /app/review
+            - link "Profile" [ref=e14] [cursor=pointer]:
+              - /url: /app/profile
+          - generic [ref=e15]:
+            - generic [ref=e16]: Signed in as Round 3 User
+            - button "Log out" [ref=e18]
+    - main [ref=e19]:
+      - generic [ref=e42]:
+        - generic [ref=e44]:
+          - generic [ref=e45]:
+            - paragraph [ref=e46]: Ingestion
+            - heading "Add clear source material before you ask the system to understand it." [level=2] [ref=e47]
+            - paragraph [ref=e48]: Every submission becomes a durable raw entry tied to a section, timestamp, and source trail. Keep the input specific enough that a reviewer can later decide whether an extracted memory should be trusted.
+            - generic [ref=e49]:
+              - generic [ref=e50]:
+                - paragraph [ref=e51]: Write
+                - paragraph [ref=e52]: Use for fresh notes, recollections, or short facts you can type directly.
+              - generic [ref=e53]:
+                - paragraph [ref=e54]: Paste
+                - paragraph [ref=e55]: Use for copied notes, documents, or text from another trusted source.
+              - generic [ref=e56]:
+                - paragraph [ref=e57]: Upload
+                - paragraph [ref=e58]: Use for a file you want preserved as source evidence alongside extracted text.
+          - generic [ref=e59]:
+            - generic [ref=e60]:
+              - paragraph [ref=e61]: How to test this screen
+              - list [ref=e62]:
+                - listitem [ref=e63]: 1. Pick one section and add a short, concrete source item.
+                - listitem [ref=e64]: 2. Queue extraction for that same section.
+                - listitem [ref=e65]: 3. Open review to confirm the evidence trail makes sense.
+            - generic [ref=e67]:
+              - generic [ref=e68]:
+                - paragraph [ref=e69]: Sections with source material
+                - paragraph [ref=e70]: "1"
+              - generic [ref=e71]:
+                - paragraph [ref=e72]: Sections ready to extract
+                - paragraph [ref=e73]: "0"
+        - generic [ref=e74]:
+          - generic [ref=e76]:
+            - generic [ref=e77]:
+              - generic [ref=e78]:
+                - paragraph [ref=e79]: identity
+                - generic [ref=e80]: Needs source review
+              - heading "Identity" [level=3] [ref=e81]
+              - paragraph [ref=e82]: Who the user is, how they identify, and core biographical anchors.
+              - generic [ref=e83]:
+                - paragraph [ref=e84]: What belongs here
+                - paragraph [ref=e85]: Stable facts, identity details, locations, roles, and biographical anchors.
+                - paragraph [ref=e86]: Add facts that would still help a reviewer understand the user months from now.
+                - list [ref=e87]:
+                  - listitem [ref=e88]: • Where the user lives now
+                  - listitem [ref=e89]: • How the user describes themself
+              - generic [ref=e90]:
+                - generic [ref=e91]:
+                  - paragraph [ref=e92]: Latest extraction job
+                  - generic [ref=e93]: completed
+                - paragraph [ref=e94]: Queued Apr 11, 2026, 10:47 AM · 3 candidates
+                - paragraph [ref=e95]: Open review to inspect the extracted evidence before approving anything.
+              - generic [ref=e96]:
+                - button "Run extraction for Identity" [ref=e97]
+                - paragraph [ref=e98]: Add or update source material here before you queue another extraction run.
+            - generic [ref=e99]:
+              - generic [ref=e100]:
+                - generic [ref=e101]:
+                  - paragraph [ref=e102]: Write or paste
+                  - paragraph [ref=e103]: Good for direct notes, copied text, or small source excerpts you want to review later.
+                - generic [ref=e104]:
+                  - text: Title
+                  - textbox "Title" [ref=e105]:
+                    - /placeholder: Where the user lives now
+                - generic [ref=e106]:
+                  - text: Mode
+                  - combobox "Mode" [ref=e107]:
+                    - option "Write" [selected]
+                    - option "Paste"
+                - generic [ref=e108]:
+                  - text: Content
+                  - textbox "Content" [ref=e109]:
+                    - /placeholder: Add facts that would still help a reviewer understand the user months from now.
+                - button "Save raw entry" [ref=e110]
+              - generic [ref=e111]:
+                - generic [ref=e112]:
+                  - paragraph [ref=e113]:
+                    - img [ref=e114]
+                    - text: File upload
+                  - paragraph [ref=e117]: TXT, Markdown, CSV, and JSON only, up to 5 MB each.
+                - generic [ref=e118]:
+                  - text: Title
+                  - textbox "Title" [ref=e119]:
+                    - /placeholder: Identity source file
+                - generic [ref=e120]:
+                  - text: File
+                  - button "File" [ref=e121]
+                - button "Upload file" [ref=e122]
+            - generic [ref=e123]:
+              - generic [ref=e124]:
+                - generic [ref=e125]:
+                  - paragraph [ref=e126]: Recent raw entries
+                  - paragraph [ref=e127]: These entries remain the evidence base for future extraction and review.
+                - generic [ref=e128]: "1"
+              - article [ref=e130]:
+                - generic [ref=e131]:
+                  - heading "Current identity anchor" [level=4] [ref=e132]
+                  - generic [ref=e133]: write
+                - paragraph [ref=e134]: I am a product designer based in Budapest.
+                - generic [ref=e135]:
+                  - paragraph [ref=e136]: Apr 11, 2026, 10:47 AM
+                  - paragraph [ref=e137]: Already extracted
+          - generic [ref=e139]:
+            - generic [ref=e140]:
+              - generic [ref=e141]:
+                - paragraph [ref=e142]: values
+                - generic [ref=e143]: Needs source review
+              - heading "Values" [level=3] [ref=e144]
+              - paragraph [ref=e145]: Beliefs, principles, and what matters most to the user.
+              - generic [ref=e146]:
+                - paragraph [ref=e147]: What belongs here
+                - paragraph [ref=e148]: Principles, non-negotiables, motivations, and boundaries.
+                - paragraph [ref=e149]: Capture statements that explain what matters most and what the user protects.
+                - list [ref=e150]:
+                  - listitem [ref=e151]: • What the user refuses to compromise on
+                  - listitem [ref=e152]: • Why a principle matters
+              - generic [ref=e153]:
+                - button "Run extraction for Values" [ref=e154]
+                - paragraph [ref=e155]: Add or update source material here before you queue another extraction run.
+            - generic [ref=e156]:
+              - generic [ref=e157]:
+                - generic [ref=e158]:
+                  - paragraph [ref=e159]: Write or paste
+                  - paragraph [ref=e160]: Good for direct notes, copied text, or small source excerpts you want to review later.
+                - generic [ref=e161]:
+                  - text: Title
+                  - textbox "Title" [ref=e162]:
+                    - /placeholder: What the user refuses to compromise on
+                - generic [ref=e163]:
+                  - text: Mode
+                  - combobox "Mode" [ref=e164]:
+                    - option "Write" [selected]
+                    - option "Paste"
+                - generic [ref=e165]:
+                  - text: Content
+                  - textbox "Content" [ref=e166]:
+                    - /placeholder: Capture statements that explain what matters most and what the user protects.
+                - button "Save raw entry" [ref=e167]
+              - generic [ref=e168]:
+                - generic [ref=e169]:
+                  - paragraph [ref=e170]:
+                    - img [ref=e171]
+                    - text: File upload
+                  - paragraph [ref=e174]: TXT, Markdown, CSV, and JSON only, up to 5 MB each.
+                - generic [ref=e175]:
+                  - text: Title
+                  - textbox "Title" [ref=e176]:
+                    - /placeholder: Values source file
+                - generic [ref=e177]:
+                  - text: File
+                  - button "File" [ref=e178]
+                - button "Upload file" [ref=e179]
+            - generic [ref=e180]:
+              - generic [ref=e181]:
+                - generic [ref=e182]:
+                  - paragraph [ref=e183]: Recent raw entries
+                  - paragraph [ref=e184]: These entries remain the evidence base for future extraction and review.
+                - generic [ref=e185]: "0"
+              - generic [ref=e187]:
+                - paragraph [ref=e188]: No raw entries in Values yet
+                - paragraph [ref=e189]: Start with a short typed note or upload a supporting file so this section can produce evidence-backed candidates.
+          - generic [ref=e191]:
+            - generic [ref=e192]:
+              - generic [ref=e193]:
+                - paragraph [ref=e194]: communication
+                - generic [ref=e195]: Needs source review
+              - heading "Communication" [level=3] [ref=e196]
+              - paragraph [ref=e197]: Preferred tone, clarity, cadence, and interaction style.
+              - generic [ref=e198]:
+                - paragraph [ref=e199]: What belongs here
+                - paragraph [ref=e200]: Tone preferences, feedback style, pacing, and collaboration expectations.
+                - paragraph [ref=e201]: Add examples of how the user wants to be spoken to or how they prefer to communicate.
+                - list [ref=e202]:
+                  - listitem [ref=e203]: • Preferred feedback style
+                  - listitem [ref=e204]: • Tone that feels respectful or productive
+              - generic [ref=e205]:
+                - button "Run extraction for Communication" [ref=e206]
+                - paragraph [ref=e207]: Add or update source material here before you queue another extraction run.
+            - generic [ref=e208]:
+              - generic [ref=e209]:
+                - generic [ref=e210]:
+                  - paragraph [ref=e211]: Write or paste
+                  - paragraph [ref=e212]: Good for direct notes, copied text, or small source excerpts you want to review later.
+                - generic [ref=e213]:
+                  - text: Title
+                  - textbox "Title" [ref=e214]:
+                    - /placeholder: Preferred feedback style
+                - generic [ref=e215]:
+                  - text: Mode
+                  - combobox "Mode" [ref=e216]:
+                    - option "Write" [selected]
+                    - option "Paste"
+                - generic [ref=e217]:
+                  - text: Content
+                  - textbox "Content" [ref=e218]:
+                    - /placeholder: Add examples of how the user wants to be spoken to or how they prefer to communicate.
+                - button "Save raw entry" [ref=e219]
+              - generic [ref=e220]:
+                - generic [ref=e221]:
+                  - paragraph [ref=e222]:
+                    - img [ref=e223]
+                    - text: File upload
+                  - paragraph [ref=e226]: TXT, Markdown, CSV, and JSON only, up to 5 MB each.
+                - generic [ref=e227]:
+                  - text: Title
+                  - textbox "Title" [ref=e228]:
+                    - /placeholder: Communication source file
+                - generic [ref=e229]:
+                  - text: File
+                  - button "File" [active] [ref=e230]
+                - button "Upload file" [ref=e231]
+            - generic [ref=e232]:
+              - generic [ref=e233]:
+                - generic [ref=e234]:
+                  - paragraph [ref=e235]: Recent raw entries
+                  - paragraph [ref=e236]: These entries remain the evidence base for future extraction and review.
+                - generic [ref=e237]: "0"
+              - generic [ref=e239]:
+                - paragraph [ref=e240]: No raw entries in Communication yet
+                - paragraph [ref=e241]: Start with a short typed note or upload a supporting file so this section can produce evidence-backed candidates.
+          - generic [ref=e243]:
+            - generic [ref=e244]:
+              - generic [ref=e245]:
+                - paragraph [ref=e246]: preferences
+                - generic [ref=e247]: Needs source review
+              - heading "Preferences" [level=3] [ref=e248]
+              - paragraph [ref=e249]: Likes, dislikes, defaults, and quality-of-life choices.
+              - generic [ref=e250]:
+                - paragraph [ref=e251]: What belongs here
+                - paragraph [ref=e252]: Likes, dislikes, defaults, routines, and recurring choices.
+                - paragraph [ref=e253]: Capture defaults that make day-to-day decisions easier to understand.
+                - list [ref=e254]:
+                  - listitem [ref=e255]: • Preferred work environment
+                  - listitem [ref=e256]: • Food, travel, or planning defaults
+              - generic [ref=e257]:
+                - button "Run extraction for Preferences" [ref=e258]
+                - paragraph [ref=e259]: Add or update source material here before you queue another extraction run.
+            - generic [ref=e260]:
+              - generic [ref=e261]:
+                - generic [ref=e262]:
+                  - paragraph [ref=e263]: Write or paste
+                  - paragraph [ref=e264]: Good for direct notes, copied text, or small source excerpts you want to review later.
+                - generic [ref=e265]:
+                  - text: Title
+                  - textbox "Title" [ref=e266]:
+                    - /placeholder: Preferred work environment
+                - generic [ref=e267]:
+                  - text: Mode
+                  - combobox "Mode" [ref=e268]:
+                    - option "Write" [selected]
+                    - option "Paste"
+                - generic [ref=e269]:
+                  - text: Content
+                  - textbox "Content" [ref=e270]:
+                    - /placeholder: Capture defaults that make day-to-day decisions easier to understand.
+                - button "Save raw entry" [ref=e271]
+              - generic [ref=e272]:
+                - generic [ref=e273]:
+                  - paragraph [ref=e274]:
+                    - img [ref=e275]
+                    - text: File upload
+                  - paragraph [ref=e278]: TXT, Markdown, CSV, and JSON only, up to 5 MB each.
+                - generic [ref=e279]:
+                  - text: Title
+                  - textbox "Title" [ref=e280]:
+                    - /placeholder: Preferences source file
+                - generic [ref=e281]:
+                  - text: File
+                  - button "File" [ref=e282]
+                - button "Upload file" [ref=e283]
+            - generic [ref=e284]:
+              - generic [ref=e285]:
+                - generic [ref=e286]:
+                  - paragraph [ref=e287]: Recent raw entries
+                  - paragraph [ref=e288]: These entries remain the evidence base for future extraction and review.
+                - generic [ref=e289]: "0"
+              - generic [ref=e291]:
+                - paragraph [ref=e292]: No raw entries in Preferences yet
+                - paragraph [ref=e293]: Start with a short typed note or upload a supporting file so this section can produce evidence-backed candidates.
+          - generic [ref=e295]:
+            - generic [ref=e296]:
+              - generic [ref=e297]:
+                - paragraph [ref=e298]: goals
+                - generic [ref=e299]: Needs source review
+              - heading "Goals" [level=3] [ref=e300]
+              - paragraph [ref=e301]: Current ambitions, desired outcomes, and milestones.
+              - generic [ref=e302]:
+                - paragraph [ref=e303]: What belongs here
+                - paragraph [ref=e304]: Active goals, desired outcomes, milestones, and projects in motion.
+                - paragraph [ref=e305]: Add goals that are current enough for a tester to validate during review.
+                - list [ref=e306]:
+                  - listitem [ref=e307]: • A launch target
+                  - listitem [ref=e308]: • A project outcome the user wants
+              - generic [ref=e309]:
+                - button "Run extraction for Goals" [ref=e310]
+                - paragraph [ref=e311]: Add or update source material here before you queue another extraction run.
+            - generic [ref=e312]:
+              - generic [ref=e313]:
+                - generic [ref=e314]:
+                  - paragraph [ref=e315]: Write or paste
+                  - paragraph [ref=e316]: Good for direct notes, copied text, or small source excerpts you want to review later.
+                - generic [ref=e317]:
+                  - text: Title
+                  - textbox "Title" [ref=e318]:
+                    - /placeholder: A launch target
+                - generic [ref=e319]:
+                  - text: Mode
+                  - combobox "Mode" [ref=e320]:
+                    - option "Write" [selected]
+                    - option "Paste"
+                - generic [ref=e321]:
+                  - text: Content
+                  - textbox "Content" [ref=e322]:
+                    - /placeholder: Add goals that are current enough for a tester to validate during review.
+                - button "Save raw entry" [ref=e323]
+              - generic [ref=e324]:
+                - generic [ref=e325]:
+                  - paragraph [ref=e326]:
+                    - img [ref=e327]
+                    - text: File upload
+                  - paragraph [ref=e330]: TXT, Markdown, CSV, and JSON only, up to 5 MB each.
+                - generic [ref=e331]:
+                  - text: Title
+                  - textbox "Title" [ref=e332]:
+                    - /placeholder: Goals source file
+                - generic [ref=e333]:
+                  - text: File
+                  - button "File" [ref=e334]
+                - button "Upload file" [ref=e335]
+            - generic [ref=e336]:
+              - generic [ref=e337]:
+                - generic [ref=e338]:
+                  - paragraph [ref=e339]: Recent raw entries
+                  - paragraph [ref=e340]: These entries remain the evidence base for future extraction and review.
+                - generic [ref=e341]: "0"
+              - generic [ref=e343]:
+                - paragraph [ref=e344]: No raw entries in Goals yet
+                - paragraph [ref=e345]: Start with a short typed note or upload a supporting file so this section can produce evidence-backed candidates.
+          - generic [ref=e347]:
+            - generic [ref=e348]:
+              - generic [ref=e349]:
+                - paragraph [ref=e350]: people
+                - generic [ref=e351]: Needs source review
+              - heading "People" [level=3] [ref=e352]
+              - paragraph [ref=e353]: Important relationships, social context, and recurring collaborators.
+              - generic [ref=e354]:
+                - paragraph [ref=e355]: What belongs here
+                - paragraph [ref=e356]: Important relationships, collaborators, and recurring social context.
+                - paragraph [ref=e357]: Describe who matters, how they relate to the user, and why they matter.
+                - list [ref=e358]:
+                  - listitem [ref=e359]: • Close collaborator or family member
+                  - listitem [ref=e360]: • Relationship context worth remembering
+              - generic [ref=e361]:
+                - button "Run extraction for People" [ref=e362]
+                - paragraph [ref=e363]: Add or update source material here before you queue another extraction run.
+            - generic [ref=e364]:
+              - generic [ref=e365]:
+                - generic [ref=e366]:
+                  - paragraph [ref=e367]: Write or paste
+                  - paragraph [ref=e368]: Good for direct notes, copied text, or small source excerpts you want to review later.
+                - generic [ref=e369]:
+                  - text: Title
+                  - textbox "Title" [ref=e370]:
+                    - /placeholder: Close collaborator or family member
+                - generic [ref=e371]:
+                  - text: Mode
+                  - combobox "Mode" [ref=e372]:
+                    - option "Write" [selected]
+                    - option "Paste"
+                - generic [ref=e373]:
+                  - text: Content
+                  - textbox "Content" [ref=e374]:
+                    - /placeholder: Describe who matters, how they relate to the user, and why they matter.
+                - button "Save raw entry" [ref=e375]
+              - generic [ref=e376]:
+                - generic [ref=e377]:
+                  - paragraph [ref=e378]:
+                    - img [ref=e379]
+                    - text: File upload
+                  - paragraph [ref=e382]: TXT, Markdown, CSV, and JSON only, up to 5 MB each.
+                - generic [ref=e383]:
+                  - text: Title
+                  - textbox "Title" [ref=e384]:
+                    - /placeholder: People source file
+                - generic [ref=e385]:
+                  - text: File
+                  - button "File" [ref=e386]
+                - button "Upload file" [ref=e387]
+            - generic [ref=e388]:
+              - generic [ref=e389]:
+                - generic [ref=e390]:
+                  - paragraph [ref=e391]: Recent raw entries
+                  - paragraph [ref=e392]: These entries remain the evidence base for future extraction and review.
+                - generic [ref=e393]: "0"
+              - generic [ref=e395]:
+                - paragraph [ref=e396]: No raw entries in People yet
+                - paragraph [ref=e397]: Start with a short typed note or upload a supporting file so this section can produce evidence-backed candidates.
+          - generic [ref=e399]:
+            - generic [ref=e400]:
+              - generic [ref=e401]:
+                - paragraph [ref=e402]: work-study
+                - generic [ref=e403]: Needs source review
+              - heading "Work Study" [level=3] [ref=e404]
+              - paragraph [ref=e405]: Roles, schools, skills, responsibilities, and expertise.
+              - generic [ref=e406]:
+                - paragraph [ref=e407]: What belongs here
+                - paragraph [ref=e408]: Roles, responsibilities, skills, schools, and work context.
+                - paragraph [ref=e409]: Add details that explain what the user does and the context they operate in.
+                - list [ref=e410]:
+                  - listitem [ref=e411]: • Current role or responsibility
+                  - listitem [ref=e412]: • Area of study or expertise
+              - generic [ref=e413]:
+                - button "Run extraction for Work Study" [ref=e414]
+                - paragraph [ref=e415]: Add or update source material here before you queue another extraction run.
+            - generic [ref=e416]:
+              - generic [ref=e417]:
+                - generic [ref=e418]:
+                  - paragraph [ref=e419]: Write or paste
+                  - paragraph [ref=e420]: Good for direct notes, copied text, or small source excerpts you want to review later.
+                - generic [ref=e421]:
+                  - text: Title
+                  - textbox "Title" [ref=e422]:
+                    - /placeholder: Current role or responsibility
+                - generic [ref=e423]:
+                  - text: Mode
+                  - combobox "Mode" [ref=e424]:
+                    - option "Write" [selected]
+                    - option "Paste"
+                - generic [ref=e425]:
+                  - text: Content
+                  - textbox "Content" [ref=e426]:
+                    - /placeholder: Add details that explain what the user does and the context they operate in.
+                - button "Save raw entry" [ref=e427]
+              - generic [ref=e428]:
+                - generic [ref=e429]:
+                  - paragraph [ref=e430]:
+                    - img [ref=e431]
+                    - text: File upload
+                  - paragraph [ref=e434]: TXT, Markdown, CSV, and JSON only, up to 5 MB each.
+                - generic [ref=e435]:
+                  - text: Title
+                  - textbox "Title" [ref=e436]:
+                    - /placeholder: Work Study source file
+                - generic [ref=e437]:
+                  - text: File
+                  - button "File" [ref=e438]
+                - button "Upload file" [ref=e439]
+            - generic [ref=e440]:
+              - generic [ref=e441]:
+                - generic [ref=e442]:
+                  - paragraph [ref=e443]: Recent raw entries
+                  - paragraph [ref=e444]: These entries remain the evidence base for future extraction and review.
+                - generic [ref=e445]: "0"
+              - generic [ref=e447]:
+                - paragraph [ref=e448]: No raw entries in Work Study yet
+                - paragraph [ref=e449]: Start with a short typed note or upload a supporting file so this section can produce evidence-backed candidates.
+          - generic [ref=e451]:
+            - generic [ref=e452]:
+              - generic [ref=e453]:
+                - paragraph [ref=e454]: timeline
+                - generic [ref=e455]: Needs source review
+              - heading "Timeline" [level=3] [ref=e456]
+              - paragraph [ref=e457]: Important events, dates, periods, and turning points.
+              - generic [ref=e458]:
+                - paragraph [ref=e459]: What belongs here
+                - paragraph [ref=e460]: Events, dates, transitions, durations, and milestones.
+                - paragraph [ref=e461]: Include time anchors whenever possible so the extracted memory stays testable.
+                - list [ref=e462]:
+                  - listitem [ref=e463]: • When something changed
+                  - listitem [ref=e464]: • A milestone tied to a month or year
+              - generic [ref=e465]:
+                - button "Run extraction for Timeline" [ref=e466]
+                - paragraph [ref=e467]: Add or update source material here before you queue another extraction run.
+            - generic [ref=e468]:
+              - generic [ref=e469]:
+                - generic [ref=e470]:
+                  - paragraph [ref=e471]: Write or paste
+                  - paragraph [ref=e472]: Good for direct notes, copied text, or small source excerpts you want to review later.
+                - generic [ref=e473]:
+                  - text: Title
+                  - textbox "Title" [ref=e474]:
+                    - /placeholder: When something changed
+                - generic [ref=e475]:
+                  - text: Mode
+                  - combobox "Mode" [ref=e476]:
+                    - option "Write" [selected]
+                    - option "Paste"
+                - generic [ref=e477]:
+                  - text: Content
+                  - textbox "Content" [ref=e478]:
+                    - /placeholder: Include time anchors whenever possible so the extracted memory stays testable.
+                - button "Save raw entry" [ref=e479]
+              - generic [ref=e480]:
+                - generic [ref=e481]:
+                  - paragraph [ref=e482]:
+                    - img [ref=e483]
+                    - text: File upload
+                  - paragraph [ref=e486]: TXT, Markdown, CSV, and JSON only, up to 5 MB each.
+                - generic [ref=e487]:
+                  - text: Title
+                  - textbox "Title" [ref=e488]:
+                    - /placeholder: Timeline source file
+                - generic [ref=e489]:
+                  - text: File
+                  - button "File" [ref=e490]
+                - button "Upload file" [ref=e491]
+            - generic [ref=e492]:
+              - generic [ref=e493]:
+                - generic [ref=e494]:
+                  - paragraph [ref=e495]: Recent raw entries
+                  - paragraph [ref=e496]: These entries remain the evidence base for future extraction and review.
+                - generic [ref=e497]: "0"
+              - generic [ref=e499]:
+                - paragraph [ref=e500]: No raw entries in Timeline yet
+                - paragraph [ref=e501]: Start with a short typed note or upload a supporting file so this section can produce evidence-backed candidates.
+          - generic [ref=e503]:
+            - generic [ref=e504]:
+              - generic [ref=e505]:
+                - paragraph [ref=e506]: vault
+                - generic [ref=e507]: Needs source review
+              - heading "Vault" [level=3] [ref=e508]
+              - paragraph [ref=e509]: Sensitive or reference material the user wants preserved carefully.
+              - generic [ref=e510]:
+                - paragraph [ref=e511]: What belongs here
+                - paragraph [ref=e512]: Sensitive references, private context, or material that still needs provenance.
+                - paragraph [ref=e513]: Use for source material that should stay inspectable and evidence-backed.
+                - list [ref=e514]:
+                  - listitem [ref=e515]: • Sensitive notes that need careful review
+                  - listitem [ref=e516]: • Reference material worth preserving
+              - generic [ref=e517]:
+                - button "Run extraction for Vault" [ref=e518]
+                - paragraph [ref=e519]: Add or update source material here before you queue another extraction run.
+            - generic [ref=e520]:
+              - generic [ref=e521]:
+                - generic [ref=e522]:
+                  - paragraph [ref=e523]: Write or paste
+                  - paragraph [ref=e524]: Good for direct notes, copied text, or small source excerpts you want to review later.
+                - generic [ref=e525]:
+                  - text: Title
+                  - textbox "Title" [ref=e526]:
+                    - /placeholder: Sensitive notes that need careful review
+                - generic [ref=e527]:
+                  - text: Mode
+                  - combobox "Mode" [ref=e528]:
+                    - option "Write" [selected]
+                    - option "Paste"
+                - generic [ref=e529]:
+                  - text: Content
+                  - textbox "Content" [ref=e530]:
+                    - /placeholder: Use for source material that should stay inspectable and evidence-backed.
+                - button "Save raw entry" [ref=e531]
+              - generic [ref=e532]:
+                - generic [ref=e533]:
+                  - paragraph [ref=e534]:
+                    - img [ref=e535]
+                    - text: File upload
+                  - paragraph [ref=e538]: TXT, Markdown, CSV, and JSON only, up to 5 MB each.
+                - generic [ref=e539]:
+                  - text: Title
+                  - textbox "Title" [ref=e540]:
+                    - /placeholder: Vault source file
+                - generic [ref=e541]:
+                  - text: File
+                  - button "File" [ref=e542]
+                - button "Upload file" [ref=e543]
+            - generic [ref=e544]:
+              - generic [ref=e545]:
+                - generic [ref=e546]:
+                  - paragraph [ref=e547]: Recent raw entries
+                  - paragraph [ref=e548]: These entries remain the evidence base for future extraction and review.
+                - generic [ref=e549]: "0"
+              - generic [ref=e551]:
+                - paragraph [ref=e552]: No raw entries in Vault yet
+                - paragraph [ref=e553]: Start with a short typed note or upload a supporting file so this section can produce evidence-backed candidates.
+  - alert [ref=e41]

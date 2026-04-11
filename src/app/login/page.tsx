@@ -1,6 +1,9 @@
 import { redirect } from "next/navigation";
 
+import { FormPendingState } from "@/components/form-pending-state";
+import { FormSubmitButton } from "@/components/form-submit-button";
 import { NoticeBanner } from "@/components/notice-banner";
+import { DEMO_USER } from "@/lib/demo";
 import { getCurrentUser } from "@/lib/auth/auth";
 
 export default async function LoginPage() {
@@ -40,11 +43,56 @@ export default async function LoginPage() {
               </div>
             ))}
           </div>
+
+          <div className="mt-8 rounded-[1.75rem] border border-stone-300/70 bg-white/75 p-5 shadow-sm backdrop-blur">
+            <p className="font-semibold text-stone-900">Private alpha: what a tester should do</p>
+            <ol className="mt-3 space-y-2 text-sm leading-6 text-stone-700">
+              <li>1. Sign in and add one small source item in a section.</li>
+              <li>2. Run extraction and inspect the candidate evidence.</li>
+              <li>3. Approve or reject the candidate on the review screen.</li>
+              <li>4. Open the profile dashboard and verify the source links feel trustworthy.</li>
+            </ol>
+            <p className="mt-4 text-sm leading-6 text-stone-600">
+              Best first-pass uploads: TXT, Markdown, CSV, or JSON. The app is focused on
+              understanding only, not replies or automation.
+            </p>
+          </div>
         </section>
 
         <section className="w-full max-w-2xl rounded-[2rem] border border-stone-300/80 bg-white/90 p-6 shadow-[0_24px_80px_rgba(80,56,20,0.12)] backdrop-blur sm:p-8">
           <div className="space-y-4">
             <NoticeBanner />
+            {process.env.NODE_ENV !== "production" ? (
+              <section className="rounded-[1.5rem] border border-[rgba(181,91,62,0.24)] bg-[rgba(255,245,240,0.92)] p-5">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div>
+                    <p className="font-mono text-xs uppercase tracking-[0.3em] text-stone-500">
+                      Local Demo Login
+                    </p>
+                    <p className="mt-2 text-sm leading-7 text-stone-700">
+                      Use the seeded development account for the five-minute walkthrough.
+                    </p>
+                    <p className="mt-3 text-sm text-stone-600">
+                      <span className="font-semibold text-stone-900">Email:</span>{" "}
+                      <code>{DEMO_USER.email}</code>
+                    </p>
+                    <p className="mt-1 text-sm text-stone-600">
+                      <span className="font-semibold text-stone-900">Password:</span>{" "}
+                      <code>{DEMO_USER.password}</code>
+                    </p>
+                  </div>
+
+                  <form action="/login/demo" method="post">
+                    <button
+                      type="submit"
+                      className="rounded-full bg-stone-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-stone-800"
+                    >
+                      Use demo account
+                    </button>
+                  </form>
+                </div>
+              </section>
+            ) : null}
             <div className="grid gap-6 lg:grid-cols-2">
               <form action="/login/sign-in" method="post" className="space-y-4 rounded-[1.5rem] border border-stone-200 bg-stone-50/80 p-5">
                 <div>
@@ -54,6 +102,9 @@ export default async function LoginPage() {
                   <h2 className="mt-2 font-display text-2xl text-stone-950">
                     Welcome back
                   </h2>
+                  <p className="mt-2 text-sm leading-6 text-stone-600">
+                    Use this if you already have a Supabase-backed account for the alpha.
+                  </p>
                 </div>
 
                 <label className="block space-y-2">
@@ -77,12 +128,13 @@ export default async function LoginPage() {
                   />
                 </label>
 
-                <button
-                  type="submit"
+                <FormSubmitButton
+                  pendingLabel="Signing in..."
                   className="w-full rounded-full bg-stone-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-stone-800"
                 >
                   Sign in
-                </button>
+                </FormSubmitButton>
+                <FormPendingState message="Checking the account and starting the authenticated app session." />
               </form>
 
               <form action="/login/register" method="post" className="space-y-4 rounded-[1.5rem] border border-[rgba(181,91,62,0.22)] bg-[rgba(255,245,240,0.92)] p-5">
@@ -93,6 +145,9 @@ export default async function LoginPage() {
                   <h2 className="mt-2 font-display text-2xl text-stone-950">
                     Create account
                   </h2>
+                  <p className="mt-2 text-sm leading-6 text-stone-600">
+                    New testers can create an account and move straight into the guided core loop.
+                  </p>
                 </div>
 
                 <label className="block space-y-2">
@@ -126,12 +181,13 @@ export default async function LoginPage() {
                   />
                 </label>
 
-                <button
-                  type="submit"
+                <FormSubmitButton
+                  pendingLabel="Creating account..."
                   className="w-full rounded-full bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[var(--accent-deep)]"
                 >
                   Create account
-                </button>
+                </FormSubmitButton>
+                <FormPendingState message="Creating the account and preparing the authenticated workspace." />
               </form>
             </div>
           </div>

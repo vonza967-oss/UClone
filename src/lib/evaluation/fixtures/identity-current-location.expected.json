@@ -1,0 +1,100 @@
+{
+  "section": "identity",
+  "candidates": [
+    {
+      "kind": "fact",
+      "label": "Current location",
+      "value": "Current location: Budapest",
+      "confidence": 0.56,
+      "confidence_rationale": "Another extracted memory uses a similar label but materially different content, so this needs human review.",
+      "source_entry_id": "11111111-1111-4111-8111-111111111111",
+      "source_excerpt": "Current location: Budapest",
+      "evidence": [
+        {
+          "raw_entry_id": "11111111-1111-4111-8111-111111111111",
+          "source_excerpt": "Current location: Budapest",
+          "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory."
+        }
+      ],
+      "needs_user_confirmation": true,
+      "signal": "tentative",
+      "review_flag_hint": "contradiction"
+    },
+    {
+      "kind": "fact",
+      "label": "Role",
+      "value": "Role: I am a product engineer building UClone Core.",
+      "confidence": 0.78,
+      "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory.",
+      "source_entry_id": "11111111-1111-4111-8111-111111111111",
+      "source_excerpt": "Role: I am a product engineer building UClone Core.",
+      "evidence": [
+        {
+          "raw_entry_id": "11111111-1111-4111-8111-111111111111",
+          "source_excerpt": "Role: I am a product engineer building UClone Core.",
+          "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory."
+        }
+      ],
+      "needs_user_confirmation": false,
+      "signal": "confirmed",
+      "review_flag_hint": "standard"
+    },
+    {
+      "kind": "fact",
+      "label": "Current location",
+      "value": "Current location: London right now",
+      "confidence": 0.56,
+      "confidence_rationale": "Another extracted memory uses a similar label but materially different content, so this needs human review.",
+      "source_entry_id": "11111111-1111-4111-8111-222222222222",
+      "source_excerpt": "Current location: London right now",
+      "evidence": [
+        {
+          "raw_entry_id": "11111111-1111-4111-8111-222222222222",
+          "source_excerpt": "Current location: London right now",
+          "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory."
+        }
+      ],
+      "needs_user_confirmation": true,
+      "signal": "tentative",
+      "review_flag_hint": "contradiction"
+    },
+    {
+      "kind": "uncertainty",
+      "label": "I might move again after the next release.",
+      "value": "I might move again after the next release.",
+      "confidence": 0.4,
+      "confidence_rationale": "The source is explicitly uncertain, so this is preserved as an open question.",
+      "source_entry_id": "11111111-1111-4111-8111-222222222222",
+      "source_excerpt": "I might move again after the next release.",
+      "evidence": [
+        {
+          "raw_entry_id": "11111111-1111-4111-8111-222222222222",
+          "source_excerpt": "I might move again after the next release.",
+          "confidence_rationale": "The source is explicitly uncertain, so this is preserved as an open question."
+        }
+      ],
+      "needs_user_confirmation": true,
+      "signal": "open_question",
+      "review_flag_hint": "uncertain"
+    },
+    {
+      "kind": "uncertainty",
+      "label": "Clarify Current location",
+      "value": "The current source material contains conflicting statements about current location.",
+      "confidence": 0.35,
+      "confidence_rationale": "The source material points to a real topic, but the evidence is not consistent enough for a confirmed memory.",
+      "source_entry_id": "11111111-1111-4111-8111-111111111111",
+      "source_excerpt": "Current location: Budapest",
+      "evidence": [
+        {
+          "raw_entry_id": "11111111-1111-4111-8111-111111111111",
+          "source_excerpt": "Current location: Budapest",
+          "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory."
+        }
+      ],
+      "needs_user_confirmation": true,
+      "signal": "open_question",
+      "review_flag_hint": "uncertain"
+    }
+  ]
+}

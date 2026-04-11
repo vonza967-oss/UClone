@@ -1,0 +1,11 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - paragraph [ref=e4]: UClone Core error
+    - heading "A required part of the app failed to load." [level=1] [ref=e5]
+    - paragraph [ref=e6]: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid leaking sensitive details. A digest property is included on this error instance which may provide additional details about the nature of the error.
+    - paragraph [ref=e7]: Retry first. If the error continues, return to overview and restart from the last trustworthy state in the core loop.
+    - generic [ref=e8]:
+      - button "Retry" [ref=e9]
+      - link "Return to overview" [ref=e10] [cursor=pointer]:
+        - /url: /app
+  - alert [ref=e11]

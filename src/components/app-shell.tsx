@@ -12,6 +12,10 @@ type AppShellProps = {
 };
 
 export function AppShell({ userName, pathname, children }: AppShellProps) {
+  const feedbackHref =
+    process.env.NEXT_PUBLIC_ALPHA_FEEDBACK_URL ?? "/app/feedback";
+  const isExternalFeedbackLink = feedbackHref.startsWith("http");
+
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(255,245,230,0.9),_rgba(247,241,231,0.95)_40%,_#f2ede3_100%)] text-stone-950">
       <div className="mx-auto flex min-h-screen max-w-7xl flex-col px-4 py-6 sm:px-6 lg:px-8">
@@ -42,8 +46,16 @@ export function AppShell({ userName, pathname, children }: AppShellProps) {
                 ))}
               </div>
 
-              <div className="flex items-center gap-3 text-sm text-stone-600">
+              <div className="flex flex-wrap items-center gap-3 text-sm text-stone-600">
                 <span>Signed in as {userName}</span>
+                <Link
+                  href={feedbackHref}
+                  target={isExternalFeedbackLink ? "_blank" : undefined}
+                  rel={isExternalFeedbackLink ? "noreferrer" : undefined}
+                  className="rounded-full border border-[rgba(181,91,62,0.28)] px-3 py-1.5 font-semibold text-[var(--accent-deep)] transition hover:bg-[rgba(181,91,62,0.08)]"
+                >
+                  Alpha feedback
+                </Link>
                 <form action="/logout" method="post">
                   <button
                     type="submit"

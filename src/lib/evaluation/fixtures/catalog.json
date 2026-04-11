@@ -1,0 +1,166 @@
+{
+  "extractionFixtures": [
+    {
+      "id": "identity-current-location",
+      "section": "identity",
+      "description": "Typical identity notes with a conflicting current-location update.",
+      "entries": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "title": "Identity basics",
+          "inputMethod": "write",
+          "textFile": "identity-current-location.entry-1.txt"
+        },
+        {
+          "id": "11111111-1111-4111-8111-222222222222",
+          "title": "Recent note",
+          "inputMethod": "paste",
+          "textFile": "identity-current-location.entry-2.txt"
+        }
+      ],
+      "expectedOutputFile": "identity-current-location.expected.json"
+    },
+    {
+      "id": "values-working-principles",
+      "section": "values",
+      "description": "Typical principles and boundaries a user might enter directly.",
+      "entries": [
+        {
+          "id": "22222222-2222-4222-8222-111111111111",
+          "title": "Working principles",
+          "inputMethod": "write",
+          "textFile": "values-working-principles.entry-1.txt"
+        }
+      ],
+      "expectedOutputFile": "values-working-principles.expected.json"
+    },
+    {
+      "id": "communication-feedback-style",
+      "section": "communication",
+      "description": "Typical communication preferences around feedback and follow-up.",
+      "entries": [
+        {
+          "id": "33333333-3333-4333-8333-111111111111",
+          "title": "Communication defaults",
+          "inputMethod": "write",
+          "textFile": "communication-feedback-style.entry-1.txt"
+        }
+      ],
+      "expectedOutputFile": "communication-feedback-style.expected.json"
+    },
+    {
+      "id": "preferences-work-environment",
+      "section": "preferences",
+      "description": "Typical work-environment and daily-life preferences.",
+      "entries": [
+        {
+          "id": "44444444-4444-4444-8444-111111111111",
+          "title": "Preference notes",
+          "inputMethod": "write",
+          "textFile": "preferences-work-environment.entry-1.txt"
+        }
+      ],
+      "expectedOutputFile": "preferences-work-environment.expected.json"
+    },
+    {
+      "id": "goals-private-demo",
+      "section": "goals",
+      "description": "Typical goal notes with an exact duplicate and a near-duplicate update.",
+      "entries": [
+        {
+          "id": "55555555-5555-4555-8555-111111111111",
+          "title": "Primary goal",
+          "inputMethod": "write",
+          "textFile": "goals-private-demo.entry-1.txt"
+        },
+        {
+          "id": "55555555-5555-4555-8555-222222222222",
+          "title": "Updated phrasing",
+          "inputMethod": "paste",
+          "textFile": "goals-private-demo.entry-2.txt"
+        }
+      ],
+      "expectedOutputFile": "goals-private-demo.expected.json"
+    },
+    {
+      "id": "people-close-collaborators",
+      "section": "people",
+      "description": "Typical notes about collaborators and family context.",
+      "entries": [
+        {
+          "id": "66666666-6666-4666-8666-111111111111",
+          "title": "People who matter",
+          "inputMethod": "write",
+          "textFile": "people-close-collaborators.entry-1.txt"
+        }
+      ],
+      "expectedOutputFile": "people-close-collaborators.expected.json"
+    },
+    {
+      "id": "work-study-role-context",
+      "section": "work-study",
+      "description": "Typical work-study context covering school, role, and operating habits.",
+      "entries": [
+        {
+          "id": "77777777-7777-4777-8777-111111111111",
+          "title": "Role and study context",
+          "inputMethod": "write",
+          "textFile": "work-study-role-context.entry-1.txt"
+        }
+      ],
+      "expectedOutputFile": "work-study-role-context.expected.json"
+    },
+    {
+      "id": "timeline-core-milestones",
+      "section": "timeline",
+      "description": "Typical timeline notes covering a move, a project start, and a recent milestone.",
+      "entries": [
+        {
+          "id": "88888888-8888-4888-8888-111111111111",
+          "title": "Timeline markers",
+          "inputMethod": "write",
+          "textFile": "timeline-core-milestones.entry-1.txt"
+        }
+      ],
+      "expectedOutputFile": "timeline-core-milestones.expected.json"
+    },
+    {
+      "id": "vault-sensitive-reference",
+      "section": "vault",
+      "description": "Typical vault notes containing sensitive but explicit reference facts.",
+      "entries": [
+        {
+          "id": "99999999-9999-4999-8999-111111111111",
+          "title": "Vault reference",
+          "inputMethod": "write",
+          "textFile": "vault-sensitive-reference.entry-1.txt"
+        }
+      ],
+      "expectedOutputFile": "vault-sensitive-reference.expected.json"
+    }
+  ],
+  "mergeFixture": {
+    "id": "goals-merge-target",
+    "sourceFixtureId": "goals-private-demo",
+    "duplicateCandidate": {
+      "label": "Primary goal",
+      "valueIncludes": "early testers this quarter"
+    },
+    "mergeCandidate": {
+      "label": "Primary goal",
+      "valueIncludes": "soon this quarter"
+    },
+    "approvedMemoryFile": "goals-merge-target.approved-memory.json"
+  },
+  "contradictionFixture": {
+    "id": "identity-location-contradiction",
+    "sourceFixtureId": "identity-current-location",
+    "expectedContradictionLabels": ["Current location"],
+    "expectedOpenQuestionLabels": ["Clarify Current location"]
+  },
+  "profileFixture": {
+    "id": "approved-memory-profile",
+    "approvedMemoriesFile": "profile-approved-memories.json",
+    "expectedSnapshotFile": "profile.expected.json"
+  }
+}

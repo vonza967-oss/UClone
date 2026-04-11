@@ -1,0 +1,166 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - paragraph [ref=e7]: Understanding only
+          - heading "UClone Core" [level=1] [ref=e8]
+        - generic [ref=e9]:
+          - generic [ref=e10]:
+            - link "Overview" [ref=e11] [cursor=pointer]:
+              - /url: /app
+            - link "Entries" [ref=e12] [cursor=pointer]:
+              - /url: /app/entries
+            - link "Review" [ref=e13] [cursor=pointer]:
+              - /url: /app/review
+            - link "Profile" [ref=e14] [cursor=pointer]:
+              - /url: /app/profile
+          - generic [ref=e15]:
+            - generic [ref=e16]: Signed in as Round 3 User
+            - button "Log out" [ref=e18]
+    - main [ref=e19]:
+      - generic [ref=e20]:
+        - generic [ref=e23]: Candidate rejected.
+        - generic [ref=e24]:
+          - generic [ref=e26]:
+            - generic [ref=e27]:
+              - paragraph [ref=e28]: Review
+              - heading "Review every candidate before it becomes durable memory." [level=2] [ref=e29]
+              - paragraph [ref=e30]: This is the trust checkpoint. A tester should be able to read the extracted memory, inspect the supporting evidence, compare it with existing approved memory, and decide whether to approve, merge, edit, or reject it without live help.
+              - generic [ref=e31]:
+                - generic [ref=e32]: Read the candidate first, then inspect its evidence trail.
+                - generic [ref=e33]: Merge when it clearly updates an existing approved memory.
+                - generic [ref=e34]: Reject anything vague, duplicated, or unsupported.
+            - generic [ref=e35]:
+              - generic [ref=e36]:
+                - paragraph [ref=e37]: Pending candidates
+                - paragraph [ref=e38]: "1"
+              - generic [ref=e39]:
+                - paragraph [ref=e40]: Needs confirmation
+                - paragraph [ref=e41]: "0"
+              - generic [ref=e42]:
+                - paragraph [ref=e43]: Possible duplicates
+                - paragraph [ref=e44]: "1"
+              - generic [ref=e45]:
+                - paragraph [ref=e46]: Potential contradictions
+                - paragraph [ref=e47]: "0"
+              - generic [ref=e48]:
+                - paragraph [ref=e49]: Ready to approve
+                - paragraph [ref=e50]: "0"
+              - generic [ref=e51]:
+                - paragraph [ref=e52]: Similarity issues
+                - paragraph [ref=e53]: "0"
+          - generic [ref=e54]:
+            - article [ref=e55]:
+              - generic [ref=e56]:
+                - paragraph [ref=e57]: Needs confirmation first
+                - generic [ref=e58]: "0"
+              - paragraph [ref=e59]: No candidates are currently waiting on explicit confirmation.
+            - article [ref=e60]:
+              - generic [ref=e61]:
+                - paragraph [ref=e62]: Check for duplicates
+                - generic [ref=e63]: "1"
+              - paragraph [ref=e64]: These candidates likely belong with an existing approved memory.
+              - link "Jump to first item" [ref=e65] [cursor=pointer]:
+                - /url: "#candidate-773defa0-b9fc-4aaa-b608-46e6f7624a91"
+            - article [ref=e66]:
+              - generic [ref=e67]:
+                - paragraph [ref=e68]: Resolve contradictions
+                - generic [ref=e69]: "0"
+              - paragraph [ref=e70]: No explicit contradictions are currently flagged.
+          - generic [ref=e72]:
+            - generic [ref=e73]:
+              - generic [ref=e74]:
+                - generic [ref=e75]:
+                  - generic [ref=e76]: Identity
+                  - generic [ref=e77]: Fact
+                  - generic [ref=e78]: 99% confidence
+                  - generic [ref=e79]: Similar memory found
+                  - generic [ref=e80]: Similarity indexing
+                - heading "current city" [level=3] [ref=e81]
+                - paragraph [ref=e82]: Budapest, Hungary
+              - generic [ref=e83]:
+                - paragraph [ref=e84]: Quick scan
+                - paragraph [ref=e85]: 1 evidence item(s)
+                - paragraph [ref=e86]: 1 source record(s)
+                - paragraph [ref=e87]: 0 similarity suggestion(s)
+                - paragraph [ref=e88]: 0 contradiction target(s)
+                - paragraph [ref=e89]: Proposed Apr 11, 2026, 10:54 AM
+            - generic [ref=e90]:
+              - generic [ref=e91]:
+                - generic [ref=e92]:
+                  - paragraph [ref=e93]: Reviewable draft
+                  - paragraph [ref=e94]: Edit the draft if needed, then either approve it as a new durable memory or merge it into an existing approved one.
+                - generic [ref=e95]:
+                  - generic [ref=e96]:
+                    - text: Kind
+                    - combobox "Kind" [ref=e97]:
+                      - option "Fact" [selected]
+                      - option "Preference"
+                      - option "Goal"
+                      - option "Person"
+                      - option "Relationship"
+                      - option "Project"
+                      - option "Event"
+                      - option "Habit"
+                      - option "Value"
+                      - option "Boundary"
+                      - option "Tone_pattern"
+                      - option "Uncertainty"
+                  - generic [ref=e98]:
+                    - text: Label
+                    - textbox "Label" [ref=e99]: current city
+                - generic [ref=e100]:
+                  - text: Candidate
+                  - textbox "Candidate" [ref=e101]: Budapest, Hungary
+                - generic [ref=e102]:
+                  - text: Confidence
+                  - spinbutton "Confidence" [ref=e103]: "0.99"
+                - generic [ref=e104]:
+                  - generic [ref=e105]:
+                    - paragraph [ref=e106]: Approve as new durable memory
+                    - paragraph [ref=e107]: Use this when the candidate should stay separate from your existing approved memories.
+                    - button "Approve as new memory" [ref=e108]
+                  - generic [ref=e109]:
+                    - paragraph [ref=e111]: Merge into approved memory
+                    - paragraph [ref=e112]: Use merge when this candidate adds detail or better evidence to an approved memory that already exists.
+                    - generic [ref=e113]:
+                      - text: Target memory
+                      - combobox "Target memory" [ref=e114]:
+                        - option "Select an approved memory to merge into" [selected]
+                        - 'option "profession: Product designer"'
+                    - button "Merge into selected memory" [ref=e115]
+                - button "Save edits" [ref=e117]
+                - paragraph [ref=e118]: Edit the fields above before approving or merging. Merge preserves the current approved memory while attaching this candidate's evidence trail to it.
+              - complementary [ref=e119]:
+                - generic [ref=e120]:
+                  - generic [ref=e121]:
+                    - paragraph [ref=e122]: Evidence trail
+                    - generic [ref=e123]: "1"
+                  - paragraph [ref=e124]: These source snippets explain why the extractor proposed this memory.
+                  - list [ref=e125]:
+                    - listitem [ref=e126]:
+                      - paragraph [ref=e127]: “I am a product designer based in Budapest.”
+                      - paragraph [ref=e128]: Direct self-report of base location.
+                      - link "Open source entry" [ref=e130] [cursor=pointer]:
+                        - /url: /app/entries#entry-22c8ef6e-d1bf-449a-abbc-edb723189404
+                - generic [ref=e131]:
+                  - generic [ref=e132]:
+                    - paragraph [ref=e133]: Reliability
+                    - generic [ref=e134]: confirmed
+                  - paragraph [ref=e135]: This memory is grounded strongly enough to review as a likely durable fact.
+                  - generic [ref=e136]:
+                    - paragraph [ref=e137]: Confidence rationale
+                    - paragraph [ref=e138]: Direct location statement in the entry.
+                - generic [ref=e139]:
+                  - generic [ref=e140]:
+                    - paragraph [ref=e141]: Conflict check
+                    - generic [ref=e142]: "0"
+                  - paragraph [ref=e143]: No conflicting approved memories were detected for this candidate.
+                - generic [ref=e144]:
+                  - generic [ref=e145]:
+                    - paragraph [ref=e146]: Similarity check
+                    - generic [ref=e147]: "0"
+                  - paragraph [ref=e148]: The background embedding job is still computing similarity suggestions.
+                - button "Reject candidate" [ref=e150]
+  - alert [ref=e151]

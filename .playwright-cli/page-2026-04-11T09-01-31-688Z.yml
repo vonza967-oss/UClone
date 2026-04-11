@@ -1,0 +1,61 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - paragraph [ref=e7]: Understanding only
+          - heading "UClone Core" [level=1] [ref=e8]
+        - generic [ref=e9]:
+          - generic [ref=e10]:
+            - link "Overview" [ref=e11] [cursor=pointer]:
+              - /url: /app
+            - link "Entries" [ref=e12] [cursor=pointer]:
+              - /url: /app/entries
+            - link "Review" [ref=e13] [cursor=pointer]:
+              - /url: /app/review
+            - link "Profile" [ref=e14] [cursor=pointer]:
+              - /url: /app/profile
+          - generic [ref=e15]:
+            - generic [ref=e16]: Signed in as Round 3 User
+            - button "Log out" [ref=e18]
+    - main [ref=e19]:
+      - generic [ref=e20]:
+        - generic [ref=e23]: current city was approved and added to long-term memory.
+        - generic [ref=e24]:
+          - generic [ref=e26]:
+            - generic [ref=e27]:
+              - paragraph [ref=e28]: Review
+              - heading "Review every candidate before it becomes durable memory." [level=2] [ref=e29]
+              - paragraph [ref=e30]: This is the trust checkpoint. A tester should be able to read the extracted memory, inspect the supporting evidence, compare it with existing approved memory, and decide whether to approve, merge, edit, or reject it without live help.
+              - generic [ref=e31]:
+                - generic [ref=e32]: Read the candidate first, then inspect its evidence trail.
+                - generic [ref=e33]: Merge when it clearly updates an existing approved memory.
+                - generic [ref=e34]: Reject anything vague, duplicated, or unsupported.
+            - generic [ref=e35]:
+              - generic [ref=e36]:
+                - paragraph [ref=e37]: Pending candidates
+                - paragraph [ref=e38]: "0"
+              - generic [ref=e39]:
+                - paragraph [ref=e40]: Needs confirmation
+                - paragraph [ref=e41]: "0"
+              - generic [ref=e42]:
+                - paragraph [ref=e43]: Possible duplicates
+                - paragraph [ref=e44]: "0"
+              - generic [ref=e45]:
+                - paragraph [ref=e46]: Potential contradictions
+                - paragraph [ref=e47]: "0"
+              - generic [ref=e48]:
+                - paragraph [ref=e49]: Ready to approve
+                - paragraph [ref=e50]: "0"
+              - generic [ref=e51]:
+                - paragraph [ref=e52]: Similarity issues
+                - paragraph [ref=e53]: "0"
+          - generic [ref=e54]:
+            - paragraph [ref=e55]: No pending candidates right now
+            - paragraph [ref=e56]: Run extraction from the entries page to generate reviewable memory candidates, then come back here to approve, merge, or reject them.
+            - generic [ref=e57]:
+              - link "Open entries" [ref=e58] [cursor=pointer]:
+                - /url: /app/entries
+              - link "Inspect approved memory" [ref=e59] [cursor=pointer]:
+                - /url: /app/profile
+  - alert [ref=e60]

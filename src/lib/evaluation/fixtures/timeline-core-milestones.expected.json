@@ -1,0 +1,62 @@
+{
+  "section": "timeline",
+  "candidates": [
+    {
+      "kind": "event",
+      "label": "2023 move",
+      "value": "2023 move: In 2023 I moved to Budapest",
+      "confidence": 0.78,
+      "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory.",
+      "source_entry_id": "88888888-8888-4888-8888-111111111111",
+      "source_excerpt": "2023 move: In 2023 I moved to Budapest",
+      "evidence": [
+        {
+          "raw_entry_id": "88888888-8888-4888-8888-111111111111",
+          "source_excerpt": "2023 move: In 2023 I moved to Budapest",
+          "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory."
+        }
+      ],
+      "needs_user_confirmation": false,
+      "signal": "confirmed",
+      "review_flag_hint": "standard"
+    },
+    {
+      "kind": "event",
+      "label": "2024 start",
+      "value": "2024 start: In 2024 I started working on UClone Core",
+      "confidence": 0.78,
+      "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory.",
+      "source_entry_id": "88888888-8888-4888-8888-111111111111",
+      "source_excerpt": "2024 start: In 2024 I started working on UClone Core",
+      "evidence": [
+        {
+          "raw_entry_id": "88888888-8888-4888-8888-111111111111",
+          "source_excerpt": "2024 start: In 2024 I started working on UClone Core",
+          "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory."
+        }
+      ],
+      "needs_user_confirmation": false,
+      "signal": "confirmed",
+      "review_flag_hint": "standard"
+    },
+    {
+      "kind": "event",
+      "label": "Recent milestone",
+      "value": "Recent milestone: Recently I began preparing a private demo.",
+      "confidence": 0.78,
+      "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory.",
+      "source_entry_id": "88888888-8888-4888-8888-111111111111",
+      "source_excerpt": "Recent milestone: Recently I began preparing a private demo.",
+      "evidence": [
+        {
+          "raw_entry_id": "88888888-8888-4888-8888-111111111111",
+          "source_excerpt": "Recent milestone: Recently I began preparing a private demo.",
+          "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory."
+        }
+      ],
+      "needs_user_confirmation": false,
+      "signal": "confirmed",
+      "review_flag_hint": "standard"
+    }
+  ]
+}

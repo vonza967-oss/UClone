@@ -1,0 +1,43 @@
+{
+  "section": "values",
+  "candidates": [
+    {
+      "kind": "value",
+      "label": "Core principle",
+      "value": "Core principle: I value honesty, calm collaboration, and clear expectations",
+      "confidence": 0.78,
+      "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory.",
+      "source_entry_id": "22222222-2222-4222-8222-111111111111",
+      "source_excerpt": "Core principle: I value honesty, calm collaboration, and clear expectations",
+      "evidence": [
+        {
+          "raw_entry_id": "22222222-2222-4222-8222-111111111111",
+          "source_excerpt": "Core principle: I value honesty, calm collaboration, and clear expectations",
+          "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory."
+        }
+      ],
+      "needs_user_confirmation": false,
+      "signal": "confirmed",
+      "review_flag_hint": "standard"
+    },
+    {
+      "kind": "boundary",
+      "label": "Boundary",
+      "value": "Boundary: I will not stay in projects that reward politics over substance.",
+      "confidence": 0.78,
+      "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory.",
+      "source_entry_id": "22222222-2222-4222-8222-111111111111",
+      "source_excerpt": "Boundary: I will not stay in projects that reward politics over substance.",
+      "evidence": [
+        {
+          "raw_entry_id": "22222222-2222-4222-8222-111111111111",
+          "source_excerpt": "Boundary: I will not stay in projects that reward politics over substance.",
+          "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory."
+        }
+      ],
+      "needs_user_confirmation": false,
+      "signal": "confirmed",
+      "review_flag_hint": "standard"
+    }
+  ]
+}

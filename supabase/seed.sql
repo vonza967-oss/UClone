@@ -1,0 +1,2 @@
+-- Intentionally left as a no-op.
+-- Local auth-backed demo data is created by `npm run db:seed` after the stack is up.

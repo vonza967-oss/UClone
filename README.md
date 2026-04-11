@@ -1,5 +1,7 @@
 # UClone Core
 
+[![CI](https://github.com/vonza967-oss/UClone/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vonza967-oss/UClone/actions/workflows/ci.yml)
+
 UClone Core is a Next.js web app for building a structured, evidence-backed model of a user.
 
 V1 focuses only on understanding the user:
@@ -10,13 +12,23 @@ V1 focuses only on understanding the user:
 - users can approve, edit, or reject candidates
 - a profile dashboard is generated from approved memories only
 
+Recent hardening work in this repo focuses on:
+
+- row-level security for all user data tables
+- private per-user storage access for uploads
+- server-only handling for service-role and OpenAI secrets
+- durable, retry-safe extraction jobs with explicit states
+- duplicate, merge, contradiction, and confidence signals in review flows
+- profile snapshots derived from approved memories only
+
 ## Stack
 
 - Next.js 16 + TypeScript + Tailwind CSS 4
-- Drizzle-typed Postgres schema
-- Embedded PGlite for local Postgres-compatible development by default
-- Optional external PostgreSQL via `DATABASE_URL`
+- Supabase Auth for email/password authentication
+- Supabase Postgres with a Drizzle-typed schema and committed SQL migrations
+- Supabase Storage for raw file uploads
 - OpenAI Responses API with Structured Outputs through a dedicated service layer
+- structured server logs plus a minimal OpenTelemetry bootstrap
 - Vitest for typed unit tests
 
 ## Implemented Tables
@@ -49,25 +61,170 @@ V1 focuses only on understanding the user:
 npm install
 ```
 
-2. Copy the environment file:
+2. Start the local Supabase stack:
 
 ```bash
-cp .env.example .env.local
+npm run supabase:start
 ```
 
-3. Start the app:
+3. Write `.env.local` from the running local stack:
+
+```bash
+npm run supabase:env
+```
+
+4. Apply committed migrations and seed the demo dataset:
+
+```bash
+npm run db:migrate:local
+npm run db:seed
+```
+
+5. Start the app:
 
 ```bash
 npm run dev
 ```
 
-4. Open [http://localhost:3000](http://localhost:3000) and create an account from the login page.
+6. Open [http://localhost:3000](http://localhost:3000) and sign in with:
 
-## Database Notes
+- email: `demo@uclone.local`
+- password: `uclone-demo-password`
 
-- If `DATABASE_URL` is empty, the app uses an embedded PGlite data directory at `.data/pglite`.
-- If `DATABASE_URL` is set, the app bootstraps the schema against that PostgreSQL database instead.
-- Schema creation is automatic on first request.
+Notes:
+
+- Docker Desktop is required for `npm run supabase:start`.
+- Next.js automatically loads `.env.local` for `npm run dev`, `npm run build`, and `npm run start`.
+- `.env.local` is gitignored and must never be committed.
+- `npm run supabase:env` rewrites the local Supabase URL, anon key, service role key, and database URL without tracking any secrets in git.
+- The seeded demo dataset contains one local auth user, raw entries, review candidates, approved memories, and a profile snapshot derived from approved memories only.
+- The `/login` screen exposes a `Use demo account` button only in development. It is disabled in production.
+- Local development defaults to `EXTRACTION_PROVIDER=mock` so a fresh clone does not need an OpenAI key.
+- If you want to use the OpenAI extractor locally, add `OPENAI_API_KEY` to `.env.local` and switch `EXTRACTION_PROVIDER=openai`.
+- If any required value is missing or still set to a placeholder, the app fails fast with a readable startup error.
+- Local development uses the same request-scoped Supabase SSR client as deployment, so row-level security is active in both places.
+- `DATABASE_URL` is still used for migrations, seeding, and direct scripts, but not for normal user-facing app reads or writes.
+- The app uploads files into the private Supabase Storage bucket `uclone-raw-uploads`.
+- Long-term memory, candidates, raw entries, extraction jobs, and profile snapshots live in Supabase Postgres.
+
+## Deployment
+
+The default deployment target for this repo is **Vercel managed hosting**.
+
+- implemented path: Vercel with project-managed environment variables, the committed [`vercel.json`](/Users/matepetki/Documents/UCLONE/vercel.json), and a longer extraction timeout in [src/app/app/extract/route.ts](/Users/matepetki/Documents/UCLONE/src/app/app/extract/route.ts)
+- documented alternative: Docker/Node self-host with `npm run build` + `npm run start`
+- full runbook: [`docs/deployment.md`](/Users/matepetki/Documents/UCLONE/docs/deployment.md)
+
+### Required Runtime Environment Variables
+
+- public client vars:
+  - `NEXT_PUBLIC_SUPABASE_URL`
+  - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- server-only secrets:
+  - `SUPABASE_SERVICE_ROLE_KEY` for background or privileged server-side work only
+  - `OPENAI_API_KEY`
+  - `CRON_SECRET` to protect the internal background worker route in production
+- server runtime config:
+  - `OPENAI_MODEL`
+  - `EXTRACTION_PROVIDER`
+  - `UCLONE_TELEMETRY_DISABLED` if you want telemetry off
+
+Deployment rules:
+
+- only publish browser-readable values with the `NEXT_PUBLIC_` prefix
+- never expose `SUPABASE_SERVICE_ROLE_KEY` to the client bundle
+- load production and staging secrets from the hosting platform secret store, not from repo env files
+- `DATABASE_URL` is optional for the deployed web runtime and is mainly needed for migration workflows or direct scripts
+
+### Production Checklist
+
+- Set all required secrets in the hosting platform environment-variable store before the first build.
+- Confirm staging and production use different Supabase credentials and different OpenAI API keys.
+- Run the smoke flow on staging: sign in, create entry, extract, approve, and open the profile page.
+- Verify Supabase production RLS:
+  - confirm `rowsecurity = true` for `users`, `raw_entries`, `uploaded_files`, `extraction_jobs`, `memory_candidates`, `approved_memories`, and `profile_snapshots`
+  - verify user A cannot read user B data through the UI
+  - verify `uclone-raw-uploads` storage access stays scoped to the owning user
+- Record the release SHA, migration ids, and environment-variable version used for the rollout.
+- Keep rollback ready:
+  - Vercel: promote the last known good deployment
+  - self-hosted: redeploy the previous image or release artifact
+  - if a migration was included, confirm rollback compatibility before restoring app traffic
+
+### Staging Strategy
+
+- Prefer a separate Supabase project for staging; use Supabase Branching if your plan and workflow support it.
+- Use a separate OpenAI key for staging with lower usage limits and alerts.
+- Treat staging as a full pre-production smoke environment, not a shared sandbox with production credentials.
+
+## Observability
+
+- Server logs are structured JSON lines and intentionally exclude raw entry text, upload contents, and auth secrets.
+- The baseline logs auth events, raw entry creation, upload metadata, extraction job lifecycle changes, and OpenAI request/response metadata.
+- Failed extraction jobs record a safe `errorCode` in `failure_details` and surface a user-friendly UI notice with a link back to the job card on `/app`.
+- Background worker runs log structured `worker.jobs.completed` and `worker.jobs.failed` events.
+
+## Background Jobs
+
+- User actions only queue extraction and embedding work. They do not finish the pipeline inline anymore.
+- The durable worker endpoint is `GET /api/internal/jobs` or `POST /api/internal/jobs`.
+- `vercel.json` already schedules that endpoint every minute in production.
+- Set `CRON_SECRET` in Vercel so cron requests include `Authorization: Bearer <CRON_SECRET>`.
+- Production startup validates `CRON_SECRET` and should fail fast if it is missing or too short.
+- For self-hosted deploys, point any scheduler at the same endpoint every minute and send the same bearer token.
+- For local debugging, if `CRON_SECRET` is unset and `NODE_ENV !== "production"`, you can call the route manually without auth.
+
+Example local trigger:
+
+```bash
+curl -X POST http://localhost:3000/api/internal/jobs
+```
+
+### Telemetry Toggle
+
+- Next.js loads OpenTelemetry from [src/instrumentation.ts](/Users/matepetki/Documents/UCLONE/src/instrumentation.ts) and [src/instrumentation.node.ts](/Users/matepetki/Documents/UCLONE/src/instrumentation.node.ts).
+- The bootstrap only runs when the Next.js runtime is `nodejs`.
+- Telemetry is enabled by default. Set `UCLONE_TELEMETRY_DISABLED=1` in `.env.local` to turn it off.
+- If you want to ship traces to a collector, keep telemetry enabled and configure your standard OpenTelemetry exporter environment variables for the deployment target.
+
+## Database & Migrations
+
+- The canonical schema history lives in [`supabase/migrations/`](/Users/matepetki/Documents/UCLONE/supabase/migrations).
+- The migration workflow and folder rules live in [`supabase/README.md`](/Users/matepetki/Documents/UCLONE/supabase/README.md).
+- Runtime user flows use the request-scoped Supabase client with RLS-backed table and storage policies.
+- The typed Drizzle schema in [src/lib/db/schema.ts](/Users/matepetki/Documents/UCLONE/src/lib/db/schema.ts) remains the local type mirror for tests and direct scripts.
+- `npm run db:migrate:local` applies committed migrations to the local Supabase stack through the CLI.
+- `npm run db:migrate` reads `.env.local` and applies unapplied SQL migrations to the database pointed at by `DATABASE_URL`.
+- `npm run db:seed` creates the local demo user plus raw entries, memory candidates, approved memories, and a profile snapshot.
+- Unit tests use in-memory PGlite as a test harness, while local and deployed app traffic both stay on the Supabase RLS path.
+- No breaking schema change should ship without a new SQL migration.
+
+Fresh-clone commands:
+
+```bash
+npm install
+npm run supabase:start
+npm run supabase:env
+npm run db:migrate:local
+npm run db:seed
+npm run dev
+```
+
+Reset the local database from scratch:
+
+```bash
+npm run db:reset:local
+```
+
+## Supabase Integration
+
+- Authentication uses Supabase Auth with SSR-aware cookie handling in [src/lib/supabase/server.ts](/Users/matepetki/Documents/UCLONE/src/lib/supabase/server.ts) and [src/lib/supabase/proxy.ts](/Users/matepetki/Documents/UCLONE/src/lib/supabase/proxy.ts).
+- Application user profiles are synchronized into the `public.users` table through the signed-in user's own session, so `public.users` stays inside the same RLS model as the rest of the app.
+- User-facing reads and writes go through [src/lib/data.ts](/Users/matepetki/Documents/UCLONE/src/lib/data.ts), which routes runtime traffic to the request-scoped Supabase data client in [src/lib/data-supabase.ts](/Users/matepetki/Documents/UCLONE/src/lib/data-supabase.ts).
+- File uploads go to Supabase Storage through [src/lib/uploads.ts](/Users/matepetki/Documents/UCLONE/src/lib/uploads.ts) with the signed-in user's session after server-side validation of size, extension, MIME compatibility, and UTF-8/text content, then become traceable `uploaded_files` and `raw_entries` rows.
+- The service-role client is reserved for background or privileged server-side operations such as extraction worker processing, embedding job processing, local seeding, operator maintenance, and explicit cleanup/reset flows.
+- Durable memory stays in the database. The OpenAI layer only returns structured extraction/profile outputs and does not store long-term state.
+- The backend architecture summary lives in [docs/backend-architecture.md](/Users/matepetki/Documents/UCLONE/docs/backend-architecture.md).
 
 ## Extraction Modes
 
@@ -81,9 +238,45 @@ Recommended production setup:
 
 ```env
 EXTRACTION_PROVIDER=openai
-OPENAI_API_KEY=your_key
-OPENAI_MODEL=gpt-4o-mini
+OPENAI_API_KEY=your-openai-api-key
+OPENAI_MODEL=gpt-5.4-mini
 ```
+
+## Demo Script
+
+Use this exact path for the five-minute product demo after the local setup steps above have finished:
+
+1. Open [http://localhost:3000/login](http://localhost:3000/login) and click `Use demo account`.
+   Expected result: the login screen shows the dev-only demo access panel and the seeded local credentials.
+
+![Demo login](docs/demo/login.png)
+
+2. On `/app`, click `Seed current dev account`.
+   Expected result: the notice reads `Demo flow ready: 7 entries and 5 approved memories.` and the overview shows `7` raw entries, `2` pending review items, `5` approved memories, and `6` extraction jobs.
+
+![Demo overview](docs/demo/overview.png)
+
+3. Open `Entries`.
+   Expected result: the `work-study` section contains both a typed raw entry and an uploaded `founder-brief.md` source, while the other seeded sections each show one representative raw entry.
+
+![Demo entries](docs/demo/entries.png)
+
+4. Open `Review`.
+   Expected result: there are exactly two pending candidates:
+   `Role scope from uploaded brief`
+   `Private demo timing`
+   Then:
+   merge `Role scope from uploaded brief` into the suggested `Current role` memory
+   approve `Private demo timing` as a new memory
+
+![Demo review](docs/demo/review.png)
+
+5. Open `Profile`.
+   Expected result: the profile cards use the updated consistent formatting and the `Open questions` area is separated from the confirmed profile groups.
+
+![Demo profile](docs/demo/profile.png)
+
+The demo script is considered healthy when a new tester can complete those steps without typing credentials manually, without wondering where to go next, and without seeing state that contradicts the screenshots above.
 
 ## App Flow
 
@@ -96,12 +289,46 @@ OPENAI_MODEL=gpt-4o-mini
 ## Scripts
 
 ```bash
+npm run ci
+npm run ci:repo
 npm run dev
+npm run db:generate
+npm run db:migrate
+npm run db:migrate:local
+npm run db:reset:local
+npm run db:seed
 npm run build
 npm run start
 npm run lint
+npm run supabase:start
+npm run supabase:env
+npm run supabase:status
+npm run supabase:stop
 npm run typecheck
 npm run test
+```
+
+## CI
+
+GitHub Actions runs on every pull request and on pushes to `main`.
+
+- The `Repo Integrity` job verifies that `.env.local` is ignored, that no other `.env*` files are tracked besides `.env.example`, and that common secret formats are not committed.
+- The `Lint, Typecheck, Test, Build` job installs dependencies with the native `npm` cache, then runs lint, typecheck, Vitest, and the production build with CI-safe placeholder env vars.
+
+Run the same checks locally with:
+
+```bash
+npm run ci:repo
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+```
+
+Or use the convenience command:
+
+```bash
+npm run ci
 ```
 
 ## Testing
@@ -109,7 +336,13 @@ npm run test
 The current test suite covers:
 
 - typed schema validation
+- environment validation
 - mock extraction output shape and evidence handling
+- database persistence against the typed schema
+- retry-safe extraction behavior
+- duplicate and contradiction signaling
+- profile snapshot regeneration after approved-memory edits
+- committed access-control migration coverage
 - profile snapshot generation from approved memories
 
 Run the suite with:

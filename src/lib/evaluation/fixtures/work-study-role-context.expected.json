@@ -1,0 +1,62 @@
+{
+  "section": "work-study",
+  "candidates": [
+    {
+      "kind": "fact",
+      "label": "Study context",
+      "value": "Study context: I study human-computer interaction at UCL",
+      "confidence": 0.78,
+      "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory.",
+      "source_entry_id": "77777777-7777-4777-8777-111111111111",
+      "source_excerpt": "Study context: I study human-computer interaction at UCL",
+      "evidence": [
+        {
+          "raw_entry_id": "77777777-7777-4777-8777-111111111111",
+          "source_excerpt": "Study context: I study human-computer interaction at UCL",
+          "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory."
+        }
+      ],
+      "needs_user_confirmation": false,
+      "signal": "confirmed",
+      "review_flag_hint": "standard"
+    },
+    {
+      "kind": "project",
+      "label": "Work focus",
+      "value": "Work focus: I work on product direction for UClone Core",
+      "confidence": 0.78,
+      "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory.",
+      "source_entry_id": "77777777-7777-4777-8777-111111111111",
+      "source_excerpt": "Work focus: I work on product direction for UClone Core",
+      "evidence": [
+        {
+          "raw_entry_id": "77777777-7777-4777-8777-111111111111",
+          "source_excerpt": "Work focus: I work on product direction for UClone Core",
+          "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory."
+        }
+      ],
+      "needs_user_confirmation": false,
+      "signal": "confirmed",
+      "review_flag_hint": "standard"
+    },
+    {
+      "kind": "habit",
+      "label": "Operating habit",
+      "value": "Operating habit: I usually translate research findings into product and data design decisions.",
+      "confidence": 0.78,
+      "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory.",
+      "source_entry_id": "77777777-7777-4777-8777-111111111111",
+      "source_excerpt": "Operating habit: I usually translate research findings into product and data design decisions.",
+      "evidence": [
+        {
+          "raw_entry_id": "77777777-7777-4777-8777-111111111111",
+          "source_excerpt": "Operating habit: I usually translate research findings into product and data design decisions.",
+          "confidence_rationale": "The source states this point directly and specifically enough to review as a likely durable memory."
+        }
+      ],
+      "needs_user_confirmation": false,
+      "signal": "confirmed",
+      "review_flag_hint": "standard"
+    }
+  ]
+}

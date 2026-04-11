@@ -1,0 +1,2 @@
+Current location: London right now.
+I might move again after the next release.

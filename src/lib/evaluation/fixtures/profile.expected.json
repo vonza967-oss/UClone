@@ -1,0 +1,66 @@
+{
+  "headline": "Profile built from 6 approved memories across 5 sections.",
+  "totalApprovedMemories": 6,
+  "confirmedCount": 5,
+  "unresolvedCount": 1,
+  "contradictionAlerts": [
+    "Primary goal: Wants to launch a private demo for early testers. / Primary goal: Wants to avoid any public launch before provenance review is ready."
+  ],
+  "sectionSummaries": [
+    {
+      "section": "identity",
+      "narrative": "Current location: Lives in Budapest.",
+      "highlights": [
+        "Current location: Lives in Budapest."
+      ]
+    },
+    {
+      "section": "values",
+      "narrative": "Core principle: Values honesty, calm collaboration, and clear expectations.",
+      "highlights": [
+        "Core principle: Values honesty, calm collaboration, and clear expectations."
+      ]
+    },
+    {
+      "section": "communication",
+      "narrative": "Feedback style: Prefers direct feedback that stays respectful, concise, and calm.",
+      "highlights": [
+        "Feedback style: Prefers direct feedback that stays respectful, concise, and calm."
+      ]
+    },
+    {
+      "section": "goals",
+      "narrative": "Primary goal: Wants to launch a private demo for early testers. Primary goal: Wants to avoid any public launch before provenance review is ready.",
+      "highlights": [
+        "Primary goal: Wants to launch a private demo for early testers.",
+        "Primary goal: Wants to avoid any public launch before provenance review is ready."
+      ]
+    },
+    {
+      "section": "timeline",
+      "narrative": "Clarify launch timing: The exact private demo timing still needs confirmation.",
+      "highlights": [
+        "Clarify launch timing: The exact private demo timing still needs confirmation."
+      ]
+    }
+  ],
+  "spotlight": [
+    "Current location: Lives in Budapest.",
+    "Core principle: Values honesty, calm collaboration, and clear expectations.",
+    "Feedback style: Prefers direct feedback that stays respectful, concise, and calm.",
+    "Primary goal: Wants to launch a private demo for early testers.",
+    "Primary goal: Wants to avoid any public launch before provenance review is ready.",
+    "Clarify launch timing: The exact private demo timing still needs confirmation."
+  ],
+  "confirmedKnowledge": [
+    "Current location: Lives in Budapest.",
+    "Core principle: Values honesty, calm collaboration, and clear expectations.",
+    "Feedback style: Prefers direct feedback that stays respectful, concise, and calm.",
+    "Primary goal: Wants to launch a private demo for early testers.",
+    "Primary goal: Wants to avoid any public launch before provenance review is ready."
+  ],
+  "unresolvedGaps": [
+    "Clarify launch timing: The exact private demo timing still needs confirmation."
+  ],
+  "sourceSignature": "968153b084a599ec679283ecc5510e737b30fbd1"
+}

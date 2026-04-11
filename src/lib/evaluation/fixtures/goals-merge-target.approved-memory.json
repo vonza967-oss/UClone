@@ -1,0 +1,12 @@
+[
+  {
+    "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "section": "goals",
+    "kind": "goal",
+    "label": "Primary goal",
+    "value": "I want to launch a private demo for early testers this quarter.",
+    "confidence": 0.9,
+    "confidenceRationale": "The goal is stated directly in approved memory.",
+    "updatedAt": "2026-04-09T10:00:00.000Z"
+  }
+]

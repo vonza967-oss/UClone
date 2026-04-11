@@ -1,4 +1,5 @@
 import type { Section } from "@/lib/constants";
+import { canUseOpenAIResponses } from "@/lib/openai/service";
 import type { ExtractionOutput } from "@/lib/schemas";
 
 import { extractCandidatesWithMock } from "@/lib/extraction/mock";
@@ -18,7 +19,8 @@ export async function extractMemoryCandidates(input: {
   section: Section;
   entries: ExtractionEntryInput[];
 }): Promise<ExtractionOutput> {
-  const provider = process.env.EXTRACTION_PROVIDER ?? (process.env.OPENAI_API_KEY ? "openai" : "mock");
+  const provider =
+    process.env.EXTRACTION_PROVIDER ?? (canUseOpenAIResponses() ? "openai" : "mock");
 
   if (provider === "openai") {
     return extractCandidatesWithOpenAI(input);
@@ -28,6 +30,7 @@ export async function extractMemoryCandidates(input: {
 }
 
 export function getExtractionPipelineModel() {
-  const provider = process.env.EXTRACTION_PROVIDER ?? (process.env.OPENAI_API_KEY ? "openai" : "mock");
+  const provider =
+    process.env.EXTRACTION_PROVIDER ?? (canUseOpenAIResponses() ? "openai" : "mock");
   return provider === "openai" ? getExtractionModelName() : "mock-extractor";
 }

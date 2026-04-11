@@ -1,0 +1,62 @@
+[
+  {
+    "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "section": "identity",
+    "kind": "fact",
+    "label": "Current location",
+    "value": "Lives in Budapest.",
+    "confidence": 0.92,
+    "confidenceRationale": "The user stated this directly in approved memory.",
+    "updatedAt": "2026-04-09T10:00:00.000Z"
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+    "section": "values",
+    "kind": "value",
+    "label": "Core principle",
+    "value": "Values honesty, calm collaboration, and clear expectations.",
+    "confidence": 0.9,
+    "confidenceRationale": "The user stated this directly in approved memory.",
+    "updatedAt": "2026-04-09T10:05:00.000Z"
+  },
+  {
+    "id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    "section": "communication",
+    "kind": "tone_pattern",
+    "label": "Feedback style",
+    "value": "Prefers direct feedback that stays respectful, concise, and calm.",
+    "confidence": 0.88,
+    "confidenceRationale": "The user stated this directly in approved memory.",
+    "updatedAt": "2026-04-09T10:10:00.000Z"
+  },
+  {
+    "id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+    "section": "goals",
+    "kind": "goal",
+    "label": "Primary goal",
+    "value": "Wants to launch a private demo for early testers.",
+    "confidence": 0.84,
+    "confidenceRationale": "The user stated this directly in approved memory.",
+    "updatedAt": "2026-04-09T10:15:00.000Z"
+  },
+  {
+    "id": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+    "section": "goals",
+    "kind": "goal",
+    "label": "Primary goal",
+    "value": "Wants to avoid any public launch before provenance review is ready.",
+    "confidence": 0.82,
+    "confidenceRationale": "The user stated this directly in approved memory.",
+    "updatedAt": "2026-04-09T10:20:00.000Z"
+  },
+  {
+    "id": "abababab-abab-4aba-8aba-abababababab",
+    "section": "timeline",
+    "kind": "uncertainty",
+    "label": "Clarify launch timing",
+    "value": "The exact private demo timing still needs confirmation.",
+    "confidence": 0.41,
+    "confidenceRationale": "Approved memory explicitly preserves an unresolved question.",
+    "updatedAt": "2026-04-09T10:25:00.000Z"
+  }
+]

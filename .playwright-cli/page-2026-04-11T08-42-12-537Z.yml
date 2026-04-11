@@ -1,0 +1,47 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - paragraph [ref=e5]: UClone Core V1
+      - heading "Build an evidence-backed model of the user, one memory at a time." [level=1] [ref=e6]
+      - paragraph [ref=e7]: Capture raw information, extract structured memory candidates, review them deliberately, and generate a profile strictly from approved memory.
+      - generic [ref=e8]:
+        - generic [ref=e9]: Raw entries stay traceable.
+        - generic [ref=e10]: Every memory keeps evidence.
+        - generic [ref=e11]: Nothing durable bypasses review.
+      - generic [ref=e12]:
+        - paragraph [ref=e13]: "Private alpha: what a tester should do"
+        - list [ref=e14]:
+          - listitem [ref=e15]: 1. Sign in and add one small source item in a section.
+          - listitem [ref=e16]: 2. Run extraction and inspect the candidate evidence.
+          - listitem [ref=e17]: 3. Approve or reject the candidate on the review screen.
+          - listitem [ref=e18]: 4. Open the profile dashboard and verify the source links feel trustworthy.
+        - paragraph [ref=e19]: "Best first-pass uploads: TXT, Markdown, CSV, or JSON. The app is focused on understanding only, not replies or automation."
+    - generic [ref=e22]:
+      - generic [ref=e23]:
+        - generic [ref=e24]:
+          - paragraph [ref=e25]: Sign in
+          - heading "Welcome back" [level=2] [ref=e26]
+          - paragraph [ref=e27]: Use this if you already have a Supabase-backed account for the alpha.
+        - generic [ref=e28]:
+          - text: Email
+          - textbox "Email" [ref=e29]
+        - generic [ref=e30]:
+          - text: Password
+          - textbox "Password" [ref=e31]
+        - button "Sign in" [ref=e32]
+      - generic [ref=e33]:
+        - generic [ref=e34]:
+          - paragraph [ref=e35]: Register
+          - heading "Create account" [level=2] [ref=e36]
+          - paragraph [ref=e37]: New testers can create an account and move straight into the guided core loop.
+        - generic [ref=e38]:
+          - text: Name
+          - textbox "Name" [ref=e39]
+        - generic [ref=e40]:
+          - text: Email
+          - textbox "Email" [ref=e41]
+        - generic [ref=e42]:
+          - text: Password
+          - textbox "Password" [ref=e43]
+        - button "Create account" [ref=e44]
+  - alert [ref=e45]

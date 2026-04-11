@@ -1,25 +1,23 @@
 import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
+import { updateSupabaseSession } from "@/lib/supabase/proxy";
 
-export function proxy(request: NextRequest) {
-  const hasSession = Boolean(request.cookies.get("uclone_session")?.value);
+export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  const requestHeaders = new Headers(request.headers);
+  const { response, user, redirect } = await updateSupabaseSession(request);
 
-  requestHeaders.set("x-pathname", pathname);
-
-  if (!hasSession && pathname.startsWith("/app")) {
+  if (!user && pathname.startsWith("/app")) {
     const loginUrl = new URL("/login", request.url);
-    return NextResponse.redirect(loginUrl);
+    return redirect(loginUrl);
   }
 
-  return NextResponse.next({
-    request: {
-      headers: requestHeaders,
-    },
-  });
+  if (user && pathname === "/login") {
+    const appUrl = new URL("/app", request.url);
+    return redirect(appUrl);
+  }
+
+  return response;
 }
 
 export const config = {
-  matcher: ["/app/:path*"],
+  matcher: ["/app/:path*", "/login"],
 };
