@@ -181,6 +181,10 @@ npm run smoke:alpha-trust
 Deployed proof:
 
 ```bash
+set -a
+source .env.local
+set +a
+
 SMOKE_BASE_URL="$APP_URL" \
 SMOKE_EMAIL="preprovisioned-tester@example.com" \
 SMOKE_PASSWORD="temporary-password" \
@@ -191,6 +195,11 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY="$NEXT_PUBLIC_SUPABASE_ANON_KEY" \
 SUPABASE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY" \
 npm run verify:deployed-alpha
 ```
+
+Run this from a shell using Node.js `20.19.x` and npm `10.8.x`. The verifier
+does not read `.env.local` by itself, so `APP_URL` or `SMOKE_BASE_URL`,
+`SMOKE_EMAIL`, and `SMOKE_PASSWORD` must be visible in the same shell process
+that runs the command.
 
 Do not invite testers until hosted Supabase verification passes and
 `npm run verify:deployed-alpha` passes against the real target deployment.

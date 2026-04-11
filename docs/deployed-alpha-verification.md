@@ -4,13 +4,13 @@ Date: 2026-04-11
 
 ## Verdict
 
-No-go for inviting the first 3-5 private alpha testers until the deployed smoke
-verification is run against the real deployed app URL with a pre-provisioned
-tester account.
+No-go for inviting the first 3-5 private alpha testers.
 
-Reason: the repository is prepared for deployed-alpha verification, but this
-workspace did not provide `SMOKE_BASE_URL` or `APP_URL`, `SMOKE_EMAIL`, or
-`SMOKE_PASSWORD`, so no public deployed target was exercised during this pass.
+Reason: the deployed verification script was run from this workspace, but the
+current shell and ignored env files still do not provide `SMOKE_BASE_URL` or
+`APP_URL`, `SMOKE_EMAIL`, or `SMOKE_PASSWORD`. The verifier failed before it
+could exercise a public deployed target, worker route, or browser smoke.
+
 The previous local production-like and hosted Supabase proofs still stand, but
 they do not replace a browser smoke on the real deployed app.
 
@@ -67,14 +67,40 @@ Localhost-only assumption check:
 
 ## Deployed Checks Performed
 
-Against a real deployed target: not performed in this workspace.
+Against a real deployed target: not completed in this workspace because the
+target URL and smoke tester credentials were not visible to the verification
+process.
+
+Exact checks run on 2026-04-11:
+
+- Read `AGENTS.md`, `docs/deployed-alpha-verification.md`,
+  `docs/alpha-operator-runbook.md`, and `README.md`.
+- Confirmed `scripts/verify-deployed-alpha.sh`,
+  `scripts/smoke-alpha-trust.sh`, `scripts/smoke-upload-flow.sh`, and
+  `scripts/smoke-core-loop.sh` pass `bash -n`.
+- Checked the live process environment for required deployed smoke variables:
+  no `APP_URL`, `SMOKE_BASE_URL`, `SMOKE_EMAIL`, `SMOKE_PASSWORD`,
+  `CRON_SECRET`, Supabase, or feedback variables were exported.
+- Checked `.env.local` without printing secret values. It contains
+  `CRON_SECRET`, `NEXT_PUBLIC_ALPHA_FEEDBACK_URL`,
+  `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and
+  `SUPABASE_SERVICE_ROLE_KEY`; it does not contain `APP_URL`,
+  `SMOKE_BASE_URL`, `SMOKE_EMAIL`, or `SMOKE_PASSWORD`.
+- Ran `npm run toolchain:check` in the active shell. It failed because the
+  active shell is Node.js `v24.14.1`, not the pinned Node.js `20.19.x`.
+- Ran
+  `npx --yes --package node@20.19.0 --package npm@10.8.2 npm run toolchain:check`.
+  It passed with Node.js `v20.19.0` and npm `10.8.2`.
+- Ran
+  `set -a; source .env.local; set +a; npx --yes --package node@20.19.0 --package npm@10.8.2 npm run verify:deployed-alpha`.
+  It failed with:
+  `verify:deployed-alpha failed: SMOKE_BASE_URL or APP_URL is required and must point at the deployed app.`
 
 Blocked inputs:
 
-- `SMOKE_BASE_URL` or `APP_URL`: unset
-- `SMOKE_EMAIL`: unset
-- `SMOKE_PASSWORD`: unset
-- `CRON_SECRET`: unset in the shell environment
+- `SMOKE_BASE_URL` or `APP_URL`: missing from the active shell and `.env.local`
+- `SMOKE_EMAIL`: missing from the active shell and `.env.local`
+- `SMOKE_PASSWORD`: missing from the active shell and `.env.local`
 - deployed target confirmation: unavailable
 
 Prepared deployed verification command:
@@ -116,23 +142,27 @@ The deployed verifier performs these checks:
 
 Passed in this pass:
 
-- Deployment assumptions were audited from repo files.
+- Deployment assumptions remain audited from repo files.
 - Exact production alpha env vars are listed above.
-- Runtime logic does not contain deployed localhost hardcoding.
+- Runtime logic still does not contain deployed localhost hardcoding.
 - Worker auth expectations are documented and encoded in
   `npm run verify:deployed-alpha`.
-- Feedback URL reachability is now part of deployed verification.
+- Feedback URL reachability remains part of deployed verification.
 - Deployed verification script syntax passed `bash -n`.
-- Pinned toolchain check passed via `npx --package node@20.19.0 --package
-  npm@10.8.2 npm run toolchain:check`.
-- `npm run lint` passed on the pinned toolchain.
-- `npm run verify:deployed-alpha` failed as intended when no deployed target URL
-  was configured.
+- Pinned toolchain check passed via `npx --yes --package node@20.19.0
+  --package npm@10.8.2 npm run toolchain:check`.
+- `.env.local` contains the worker, feedback, and Supabase values needed by the
+  deployed verifier after they are sourced into the running shell.
 
 Failed in this pass:
 
 - True deployed browser smoke was not run because no deployed app URL or smoke
-  tester credentials were available in the environment.
+  tester credentials were available to the verification process.
+- `npm run toolchain:check` failed in the active shell because the shell is using
+  Node.js `v24.14.1`; use `nvm use`, Volta, or the pinned `npx --package`
+  wrapper before running release checks.
+- `npm run verify:deployed-alpha` failed before network/browser checks because
+  `SMOKE_BASE_URL` or `APP_URL` was missing.
 
 Remaining unverified:
 
@@ -156,9 +186,10 @@ Remaining unverified:
 
 No-go as of this verification pass.
 
-Go only after `npm run verify:deployed-alpha` passes against the deployed app URL
-using a real invite-only tester account and the operator confirms the external
-feedback form captures submissions.
+Go only after the deployed target URL and smoke tester credentials are exported
+in the same shell that runs the verifier, `npm run verify:deployed-alpha` passes
+against the deployed app URL using a real invite-only tester account, and the
+operator confirms the external feedback form captures submissions.
 
 ## Operator Launch Steps For The First 3-5 Testers
 
@@ -171,9 +202,17 @@ feedback form captures submissions.
    self-register in production.
 5. Create one additional smoke tester account or choose the first tester account
    for pre-session verification.
-6. Export the deployed verification env vars and run:
+6. Export the deployed verification env vars in the same shell that will run the
+   verifier. If values live in `.env.local`, source it first and then export the
+   deployed-only values:
 
 ```bash
+set -a
+source .env.local
+set +a
+export SMOKE_BASE_URL="https://your-real-deployed-alpha-url"
+export SMOKE_EMAIL="preprovisioned-tester@example.com"
+export SMOKE_PASSWORD="temporary-password"
 npm run verify:deployed-alpha
 ```
 
