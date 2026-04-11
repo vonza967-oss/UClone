@@ -18,8 +18,14 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
           A required part of the app failed to load.
         </h1>
         <p className="mt-4 text-base leading-7 text-stone-700">
-          {error.message || "An unexpected error interrupted the current page."}
+          An unexpected error interrupted the current page. Please retry from the last
+          trustworthy state.
         </p>
+        {error.digest ? (
+          <p className="mt-3 font-mono text-xs uppercase tracking-[0.18em] text-stone-500">
+            Error reference {error.digest}
+          </p>
+        ) : null}
         <p className="mt-4 text-sm leading-6 text-stone-600">
           Retry first. If the error continues, return to overview and restart from the last
           trustworthy state in the core loop.

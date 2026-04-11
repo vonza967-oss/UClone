@@ -103,7 +103,7 @@ async function handleWorkerRequest(request: Request) {
       {
         ok: false,
         runId,
-        error: error instanceof Error ? error.message : "Worker run failed.",
+        error: "Worker run failed. Check the server logs for this run id.",
       },
       { status: 500 },
     );

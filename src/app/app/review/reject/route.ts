@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/auth";
 import { rejectCandidate } from "@/lib/data";
 import { redirectWithNotice } from "@/lib/http";
+import { logSafeActionError } from "@/lib/safe-action-errors";
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
@@ -25,8 +26,15 @@ export async function POST(request: Request) {
 
     return redirectWithNotice(request, "/app/review", "Candidate rejected.");
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Could not reject the candidate.";
-    return redirectWithNotice(request, "/app/review", message, "error");
+    logSafeActionError("review.reject.failed", error, {
+      user_id: user.id,
+      candidate_id: candidateId,
+    });
+    return redirectWithNotice(
+      request,
+      "/app/review",
+      "Could not reject the candidate. Please try again.",
+      "error",
+    );
   }
 }

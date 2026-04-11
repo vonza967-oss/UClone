@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/auth";
 import { updatePendingCandidate } from "@/lib/data";
 import { redirectWithNotice } from "@/lib/http";
+import { logSafeActionError } from "@/lib/safe-action-errors";
 import { CandidateReviewSchema } from "@/lib/schemas";
 
 export async function POST(request: Request) {
@@ -37,8 +38,14 @@ export async function POST(request: Request) {
 
     return redirectWithNotice(request, "/app/review", `${input.label} edits were saved.`);
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Could not save the candidate edits.";
-    return redirectWithNotice(request, "/app/review", message, "error");
+    logSafeActionError("review.edit.failed", error, {
+      user_id: user.id,
+    });
+    return redirectWithNotice(
+      request,
+      "/app/review",
+      "Could not save the candidate edits. Please try again.",
+      "error",
+    );
   }
 }

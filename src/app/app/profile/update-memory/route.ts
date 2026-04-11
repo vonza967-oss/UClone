@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/auth";
 import { updateApprovedMemory } from "@/lib/data";
 import { redirectWithNotice } from "@/lib/http";
+import { logSafeActionError } from "@/lib/safe-action-errors";
 import { ApprovedMemoryUpdateSchema } from "@/lib/schemas";
 
 export async function POST(request: Request) {
@@ -41,8 +42,14 @@ export async function POST(request: Request) {
       `${input.label} was updated successfully.`,
     );
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Could not update the memory.";
-    return redirectWithNotice(request, "/app/profile", message, "error");
+    logSafeActionError("profile.update_memory.failed", error, {
+      user_id: user.id,
+    });
+    return redirectWithNotice(
+      request,
+      "/app/profile",
+      "Could not update the memory. Please try again.",
+      "error",
+    );
   }
 }

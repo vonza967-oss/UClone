@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/auth";
 import { approveCandidate } from "@/lib/data";
 import { redirectWithNotice } from "@/lib/http";
+import { logSafeActionError } from "@/lib/safe-action-errors";
 import { CandidateReviewSchema } from "@/lib/schemas";
 
 export async function POST(request: Request) {
@@ -42,8 +43,14 @@ export async function POST(request: Request) {
       `${input.label} was approved and added to long-term memory.`,
     );
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Could not approve the candidate.";
-    return redirectWithNotice(request, "/app/review", message, "error");
+    logSafeActionError("review.approve.failed", error, {
+      user_id: user.id,
+    });
+    return redirectWithNotice(
+      request,
+      "/app/review",
+      "Could not approve the candidate. Please try again.",
+      "error",
+    );
   }
 }

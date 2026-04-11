@@ -11,7 +11,6 @@ import { findUserById, upsertUserRecord } from "@/lib/data-supabase";
 import { withDbQueryError, withDbWriteError } from "@/lib/errors";
 import { logServerError, logServerInfo } from "@/lib/observability";
 import { UserRegistrationSchema, UserSignInSchema } from "@/lib/schemas";
-import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 function getUserNameFromAuth(
@@ -147,86 +146,6 @@ async function syncUserRecord(input: {
   return syncedUser;
 }
 
-async function createRateLimitedSignupSession(input: {
-  email: string;
-  password: string;
-  name: string;
-}) {
-  const admin = getSupabaseAdminClient();
-  const { data, error } = await admin.auth.admin.createUser({
-    email: input.email,
-    password: input.password,
-    email_confirm: true,
-    user_metadata: {
-      name: input.name,
-      alpha_signup_fallback: true,
-    },
-  });
-
-  if (error || !data.user?.email) {
-    throw new Error(
-      normalizeAuthError(error, "Could not create the account after the email rate limit was hit."),
-    );
-  }
-
-  const supabase = await getSupabaseServerClient();
-  const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-    email: input.email,
-    password: input.password,
-  });
-
-  if (signInError || !signInData.user?.email) {
-    throw new Error(
-      normalizeAuthError(signInError, "The account was created but could not be signed in."),
-    );
-  }
-
-  logServerInfo("auth.register.rate_limit_fallback_succeeded", {
-    user_id: signInData.user.id,
-  });
-
-  const now = new Date();
-  const name = getUserNameFromAuth(
-    {
-      email: signInData.user.email,
-      user_metadata: signInData.user.user_metadata,
-    },
-    input.name,
-  );
-  // The admin client is untyped in this repo; recover the expected shape
-  // from the returned row instead of generating full REST types.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const adminData = admin as any;
-  const { data: userRow, error: userError } = await adminData
-    .from("users")
-    .upsert(
-      {
-        id: signInData.user.id,
-        email: signInData.user.email,
-        name,
-        created_at: now.toISOString(),
-        updated_at: now.toISOString(),
-      },
-      { onConflict: "id" },
-    )
-    .select("*")
-    .single();
-
-  if (userError || !userRow) {
-    throw new Error(
-      normalizeAuthError(userError, "The account was created but the user profile could not be synchronized."),
-    );
-  }
-
-  return {
-    id: String(userRow.id),
-    email: String(userRow.email),
-    name: String(userRow.name),
-    createdAt: new Date(String(userRow.created_at)),
-    updatedAt: new Date(String(userRow.updated_at)),
-  };
-}
-
 export async function registerUser(rawInput: unknown) {
   const input = UserRegistrationSchema.parse(rawInput);
   const supabase = await getSupabaseServerClient();
@@ -242,12 +161,10 @@ export async function registerUser(rawInput: unknown) {
 
   if (error) {
     if (error instanceof AuthApiError && error.code === "over_email_send_rate_limit") {
-      const user = await createRateLimitedSignupSession(input);
-
-      return {
-        user,
-        requiresEmailConfirmation: false,
-      };
+      logServerError("auth.register.email_rate_limited", {
+        error_code: error.code,
+      });
+      throw new Error("Email signups are temporarily rate limited. Please try again later.");
     }
 
     logServerError("auth.register.failed", {

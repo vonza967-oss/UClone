@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/auth";
 import { mergeCandidateIntoApprovedMemory } from "@/lib/data";
 import { redirectWithNotice } from "@/lib/http";
+import { logSafeActionError } from "@/lib/safe-action-errors";
 import { CandidateMergeSchema } from "@/lib/schemas";
 
 export async function POST(request: Request) {
@@ -44,8 +45,14 @@ export async function POST(request: Request) {
       `${input.label} was merged into approved memory.`,
     );
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Could not merge the candidate.";
-    return redirectWithNotice(request, "/app/review", message, "error");
+    logSafeActionError("review.merge.failed", error, {
+      user_id: user.id,
+    });
+    return redirectWithNotice(
+      request,
+      "/app/review",
+      "Could not merge the candidate. Please try again.",
+      "error",
+    );
   }
 }

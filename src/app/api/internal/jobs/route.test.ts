@@ -83,4 +83,35 @@ describe("internal worker route", () => {
       embeddingProcessedJobs: 3,
     });
   });
+
+  it("keeps worker failure responses stable while logging details", async () => {
+    getServerEnvMock.mockReturnValue({
+      CRON_SECRET: "worker-secret-1234",
+    });
+    processPendingExtractionJobsMock.mockRejectedValue(
+      new Error("database relation internal_jobs does not exist"),
+    );
+
+    const { POST } = await import("@/app/api/internal/jobs/route");
+    const response = await POST(
+      new Request("https://uclone.local/api/internal/jobs", {
+        method: "POST",
+        headers: {
+          authorization: "Bearer worker-secret-1234",
+        },
+      }),
+    );
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toMatchObject({
+      ok: false,
+      error: "Worker run failed. Check the server logs for this run id.",
+    });
+    expect(logServerErrorMock).toHaveBeenCalledWith(
+      "worker.jobs.failed",
+      expect.objectContaining({
+        error_message: "database relation internal_jobs does not exist",
+      }),
+    );
+  });
 });

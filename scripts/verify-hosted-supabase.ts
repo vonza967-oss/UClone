@@ -2,7 +2,10 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { createClient } from "@supabase/supabase-js";
+import {
+  createClient,
+  type SupabaseClient as SupabaseClientType,
+} from "@supabase/supabase-js";
 
 const REQUIRED_TABLES = [
   "users",
@@ -53,6 +56,43 @@ type CheckResult = {
   detail: string;
 };
 
+type LooseTable = {
+  Row: Record<string, unknown>;
+  Insert: Record<string, unknown>;
+  Update: Record<string, unknown>;
+  Relationships: [];
+};
+
+type LooseDatabase = {
+  public: {
+    Tables: Record<string, LooseTable>;
+    Views: Record<string, never>;
+    Functions: Record<
+      string,
+      {
+        Args: Record<string, unknown>;
+        Returns: unknown;
+      }
+    >;
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
+};
+
+type SupabaseClient = SupabaseClientType<LooseDatabase, "public", "public">;
+
+type SeededIsolationRows = {
+  storagePath: string;
+  tableRows: Array<{
+    table: string;
+    id: string;
+    update: Record<string, unknown>;
+  }>;
+  approveCandidateId: string;
+  mergeCandidateId: string;
+  mergeTargetMemoryId: string;
+};
+
 function loadDotEnv(source: string) {
   const env: Record<string, string> = {};
 
@@ -88,6 +128,532 @@ function isMissingFunctionError(error: { code?: string; message: string } | null
         error.message.includes("schema cache") ||
         error.message.includes("Could not find the function")),
   );
+}
+
+function formatClientError(error: { code?: string; message: string } | null | undefined) {
+  return error ? `${error.code ?? "unknown"} ${error.message}` : "no client error";
+}
+
+function countReturnedRows(data: unknown) {
+  if (Array.isArray(data)) {
+    return data.length;
+  }
+
+  return data ? 1 : 0;
+}
+
+function createAuthenticatedClient(url: string, anonKey: string, accessToken: string) {
+  return createClient<LooseDatabase>(url, anonKey, {
+    global: {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    },
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+}
+
+async function createTemporarySignedInUser(input: {
+  admin: SupabaseClient;
+  anon: SupabaseClient;
+  url: string;
+  anonKey: string;
+  email: string;
+  password: string;
+  name: string;
+}) {
+  const { data: createdUser, error: createUserError } = await input.admin.auth.admin.createUser({
+    email: input.email,
+    password: input.password,
+    email_confirm: true,
+    user_metadata: { name: input.name },
+  });
+
+  if (createUserError || !createdUser.user) {
+    throw new Error(createUserError?.message ?? "createUser did not return a user");
+  }
+
+  const { data: signInData, error: signInError } =
+    await input.anon.auth.signInWithPassword({
+      email: input.email,
+      password: input.password,
+    });
+
+  if (signInError || !signInData.session) {
+    throw new Error(signInError?.message ?? "signInWithPassword did not return a session");
+  }
+
+  return {
+    id: createdUser.user.id,
+    email: input.email,
+    client: createAuthenticatedClient(
+      input.url,
+      input.anonKey,
+      signInData.session.access_token,
+    ),
+  };
+}
+
+async function seedIsolationRows(input: {
+  client: SupabaseClient;
+  userId: string;
+  email: string;
+  label: string;
+}) {
+  const now = new Date().toISOString();
+  const uploadedFileId = randomUUID();
+  const rawEntryId = randomUUID();
+  const extractionJobId = randomUUID();
+  const approveCandidateId = randomUUID();
+  const mergeCandidateId = randomUUID();
+  const updateDeleteCandidateId = randomUUID();
+  const mergeTargetMemoryId = randomUUID();
+  const embeddingJobId = randomUUID();
+  const storagePath = `${input.userId}/hosted-isolation-${Date.now()}.txt`;
+  const sourceText = `${input.label} source evidence for cross-account isolation.`;
+
+  const userUpsert = await input.client
+    .from("users")
+    .upsert(
+      {
+        id: input.userId,
+        email: input.email,
+        name: input.label,
+        created_at: now,
+        updated_at: now,
+      },
+      { onConflict: "id" },
+    )
+    .select("id")
+    .single();
+
+  if (userUpsert.error) {
+    throw new Error(`Could not seed isolation user row. ${userUpsert.error.message}`);
+  }
+
+  const uploadResult = await input.client.storage
+    .from(REQUIRED_BUCKET)
+    .upload(storagePath, Buffer.from(sourceText), {
+      contentType: "text/plain",
+      upsert: false,
+    });
+
+  if (uploadResult.error) {
+    throw new Error(`Could not seed isolation storage object. ${uploadResult.error.message}`);
+  }
+
+  const uploadedFileInsert = await input.client
+    .from("uploaded_files")
+    .insert({
+      id: uploadedFileId,
+      user_id: input.userId,
+      section: "identity",
+      bucket_name: REQUIRED_BUCKET,
+      original_name: `${input.label}.txt`,
+      stored_name: path.basename(storagePath),
+      mime_type: "text/plain",
+      byte_size: Buffer.byteLength(sourceText),
+      storage_path: storagePath,
+      extracted_text: sourceText,
+      created_at: now,
+    })
+    .select("id")
+    .single();
+
+  if (uploadedFileInsert.error) {
+    throw new Error(`Could not seed uploaded_files. ${uploadedFileInsert.error.message}`);
+  }
+
+  const rawEntryInsert = await input.client
+    .from("raw_entries")
+    .insert({
+      id: rawEntryId,
+      user_id: input.userId,
+      section: "identity",
+      input_method: "write",
+      title: `${input.label} raw entry`,
+      content_text: sourceText,
+      content_hash: `hosted-isolation-${randomUUID()}`,
+      uploaded_file_id: uploadedFileId,
+      metadata: {},
+      last_extracted_at: now,
+      created_at: now,
+      updated_at: now,
+    })
+    .select("id")
+    .single();
+
+  if (rawEntryInsert.error) {
+    throw new Error(`Could not seed raw_entries. ${rawEntryInsert.error.message}`);
+  }
+
+  const extractionJobInsert = await input.client
+    .from("extraction_jobs")
+    .insert({
+      id: extractionJobId,
+      user_id: input.userId,
+      section: "identity",
+      status: "completed",
+      model: "gpt-5.4-mini",
+      source_signature: `hosted-isolation-${randomUUID()}`,
+      raw_entry_ids: [rawEntryId],
+      candidate_count: 3,
+      retry_count: 0,
+      failure_details: {},
+      result_summary: {},
+      completed_at: now,
+      created_at: now,
+      updated_at: now,
+    })
+    .select("id")
+    .single();
+
+  if (extractionJobInsert.error) {
+    throw new Error(`Could not seed extraction_jobs. ${extractionJobInsert.error.message}`);
+  }
+
+  const evidence = [
+    {
+      rawEntryId,
+      snippet: sourceText,
+      rationale: "Hosted isolation fixture.",
+    },
+  ];
+  const sourceRecordIds = [rawEntryId];
+  const candidateRows = [
+    {
+      id: approveCandidateId,
+      label: `${input.label} approve candidate`,
+      value: `${input.label} approve candidate value.`,
+      review_flag: "standard",
+      merge_target_memory_id: null,
+    },
+    {
+      id: mergeCandidateId,
+      label: `${input.label} merge candidate`,
+      value: `${input.label} merge candidate value.`,
+      review_flag: "duplicate",
+      merge_target_memory_id: mergeTargetMemoryId,
+    },
+    {
+      id: updateDeleteCandidateId,
+      label: `${input.label} update delete candidate`,
+      value: `${input.label} update delete candidate value.`,
+      review_flag: "standard",
+      merge_target_memory_id: null,
+    },
+  ].map((candidate) => ({
+    ...candidate,
+    user_id: input.userId,
+    extraction_job_id: extractionJobId,
+    section: "identity",
+    status: "pending",
+    kind: "fact",
+    summary: candidate.value,
+    facts: [candidate.value],
+    evidence,
+    confidence: 0.88,
+    confidence_rationale: "Hosted isolation fixture.",
+    source_entry_id: rawEntryId,
+    source_excerpt: sourceText,
+    signal: "confirmed",
+    deduplication_key: `hosted-isolation-${candidate.id}`,
+    idempotency_key: `hosted-isolation-${candidate.id}`,
+    contradiction_memory_ids: [],
+    needs_user_confirmation: true,
+    source_record_ids: sourceRecordIds,
+    normalized_text: candidate.value,
+    normalized_text_hash: `hosted-isolation-${candidate.id}`,
+    embedding_status: "not_requested",
+    similarity_suggestions: [],
+    created_at: now,
+    updated_at: now,
+  }));
+
+  const candidateInsert = await input.client
+    .from("memory_candidates")
+    .insert(candidateRows)
+    .select("id");
+
+  if (candidateInsert.error) {
+    throw new Error(`Could not seed memory_candidates. ${candidateInsert.error.message}`);
+  }
+
+  const approvedMemoryInsert = await input.client
+    .from("approved_memories")
+    .insert({
+      id: mergeTargetMemoryId,
+      user_id: input.userId,
+      memory_candidate_id: null,
+      section: "identity",
+      kind: "fact",
+      label: `${input.label} approved memory`,
+      value: `${input.label} approved memory value.`,
+      summary: `${input.label} approved memory value.`,
+      facts: [`${input.label} approved memory value.`],
+      evidence,
+      confidence: 0.9,
+      confidence_rationale: "Hosted isolation fixture.",
+      source_entry_id: rawEntryId,
+      source_excerpt: sourceText,
+      needs_user_confirmation: false,
+      source_record_ids: sourceRecordIds,
+      normalized_text: `${input.label} approved memory value.`,
+      normalized_text_hash: `hosted-isolation-${mergeTargetMemoryId}`,
+      embedding_status: "not_requested",
+      deleted_at: null,
+      created_at: now,
+      updated_at: now,
+    })
+    .select("id")
+    .single();
+
+  if (approvedMemoryInsert.error) {
+    throw new Error(`Could not seed approved_memories. ${approvedMemoryInsert.error.message}`);
+  }
+
+  const embeddingJobInsert = await input.client
+    .from("embedding_jobs")
+    .insert({
+      id: embeddingJobId,
+      user_id: input.userId,
+      record_type: "approved_memory",
+      record_id: mergeTargetMemoryId,
+      section: "identity",
+      status: "pending",
+      model: "text-embedding-3-small",
+      normalized_text: `${input.label} approved memory value.`,
+      normalized_text_hash: `hosted-isolation-${embeddingJobId}`,
+      retry_count: 0,
+      created_at: now,
+      updated_at: now,
+    })
+    .select("id")
+    .single();
+
+  if (embeddingJobInsert.error) {
+    throw new Error(`Could not seed embedding_jobs. ${embeddingJobInsert.error.message}`);
+  }
+
+  const snapshotResult = await input.client.rpc("uclone_create_profile_snapshot", {
+    p_snapshot_id: randomUUID(),
+    p_source_signature: `hosted-isolation-${randomUUID()}`,
+    p_snapshot: {
+      headline: `${input.label} profile snapshot`,
+    },
+    p_generated_from_memory_ids: [mergeTargetMemoryId],
+  });
+
+  if (snapshotResult.error || !snapshotResult.data) {
+    throw new Error(
+      `Could not seed profile snapshot. ${snapshotResult.error?.message ?? "No snapshot returned"}`,
+    );
+  }
+
+  const snapshotId = String((snapshotResult.data as { id: string }).id);
+
+  return {
+    storagePath,
+    tableRows: [
+      {
+        table: "users",
+        id: input.userId,
+        update: { name: `${input.label} cross-account mutation` },
+      },
+      {
+        table: "uploaded_files",
+        id: uploadedFileId,
+        update: { original_name: "cross-account-mutation.txt" },
+      },
+      {
+        table: "raw_entries",
+        id: rawEntryId,
+        update: { title: `${input.label} cross-account mutation`, updated_at: now },
+      },
+      {
+        table: "extraction_jobs",
+        id: extractionJobId,
+        update: { retry_count: 1, updated_at: now },
+      },
+      {
+        table: "memory_candidates",
+        id: updateDeleteCandidateId,
+        update: { label: `${input.label} cross-account mutation`, updated_at: now },
+      },
+      {
+        table: "approved_memories",
+        id: mergeTargetMemoryId,
+        update: { label: `${input.label} cross-account mutation`, updated_at: now },
+      },
+      {
+        table: "embedding_jobs",
+        id: embeddingJobId,
+        update: { retry_count: 1, updated_at: now },
+      },
+      {
+        table: "profile_snapshots",
+        id: snapshotId,
+        update: { is_latest: false },
+      },
+    ],
+    approveCandidateId,
+    mergeCandidateId,
+    mergeTargetMemoryId,
+  };
+}
+
+async function appendCrossAccountDenialChecks(input: {
+  results: CheckResult[];
+  userAClient: SupabaseClient;
+  userBRows: SeededIsolationRows;
+}) {
+  const deleteOrder = [
+    "profile_snapshots",
+    "embedding_jobs",
+    "approved_memories",
+    "memory_candidates",
+    "extraction_jobs",
+    "raw_entries",
+    "uploaded_files",
+    "users",
+  ];
+  const rowsForDelete = [...input.userBRows.tableRows].sort(
+    (left, right) => deleteOrder.indexOf(left.table) - deleteOrder.indexOf(right.table),
+  );
+
+  for (const row of input.userBRows.tableRows) {
+    const selectResult = await input.userAClient
+      .from(row.table)
+      .select("id")
+      .eq("id", row.id);
+
+    input.results.push(
+      createResult(
+        `cross-account select denied for ${row.table}`,
+        Boolean(selectResult.error) || countReturnedRows(selectResult.data) === 0,
+        selectResult.error
+          ? `denied with ${formatClientError(selectResult.error)}`
+          : countReturnedRows(selectResult.data) === 0
+            ? "returned no rows"
+            : "returned another user's row",
+      ),
+    );
+  }
+
+  const downloadResult = await input.userAClient.storage
+    .from(REQUIRED_BUCKET)
+    .download(input.userBRows.storagePath);
+  input.results.push(
+    createResult(
+      "cross-account storage download denied",
+      Boolean(downloadResult.error) || !downloadResult.data,
+      downloadResult.error ? downloadResult.error.message : "download returned data",
+    ),
+  );
+
+  const overwriteResult = await input.userAClient.storage
+    .from(REQUIRED_BUCKET)
+    .upload(input.userBRows.storagePath, Buffer.from("cross-account overwrite"), {
+      contentType: "text/plain",
+      upsert: true,
+    });
+  input.results.push(
+    createResult(
+      "cross-account storage overwrite denied",
+      Boolean(overwriteResult.error),
+      overwriteResult.error ? overwriteResult.error.message : "overwrite unexpectedly succeeded",
+    ),
+  );
+
+  const removeResult = await input.userAClient.storage
+    .from(REQUIRED_BUCKET)
+    .remove([input.userBRows.storagePath]);
+  input.results.push(
+    createResult(
+      "cross-account storage delete denied",
+      Boolean(removeResult.error) || countReturnedRows(removeResult.data) === 0,
+      removeResult.error
+        ? removeResult.error.message
+        : countReturnedRows(removeResult.data) === 0
+          ? "returned no deleted objects"
+          : "deleted another user's object",
+    ),
+  );
+
+  const approveResult = await input.userAClient.rpc("uclone_approve_candidate", {
+    p_candidate_id: input.userBRows.approveCandidateId,
+    p_memory_id: randomUUID(),
+    p_kind: "fact",
+    p_label: "Cross-account approval attempt",
+    p_value: "Cross-account approval attempt.",
+    p_confidence: 0.9,
+  });
+  input.results.push(
+    createResult(
+      "cross-account approve RPC denied",
+      Boolean(approveResult.error),
+      approveResult.error ? approveResult.error.message : "approved another user's candidate",
+    ),
+  );
+
+  const mergeResult = await input.userAClient.rpc("uclone_merge_candidate_into_memory", {
+    p_candidate_id: input.userBRows.mergeCandidateId,
+    p_target_memory_id: input.userBRows.mergeTargetMemoryId,
+    p_kind: "fact",
+    p_label: "Cross-account merge attempt",
+    p_value: "Cross-account merge attempt.",
+    p_confidence: 0.9,
+  });
+  input.results.push(
+    createResult(
+      "cross-account merge RPC denied",
+      Boolean(mergeResult.error),
+      mergeResult.error ? mergeResult.error.message : "merged another user's candidate",
+    ),
+  );
+
+  for (const row of input.userBRows.tableRows) {
+    const updateResult = await input.userAClient
+      .from(row.table)
+      .update(row.update)
+      .eq("id", row.id)
+      .select("id");
+
+    input.results.push(
+      createResult(
+        `cross-account update denied for ${row.table}`,
+        Boolean(updateResult.error) || countReturnedRows(updateResult.data) === 0,
+        updateResult.error
+          ? `denied with ${formatClientError(updateResult.error)}`
+          : countReturnedRows(updateResult.data) === 0
+            ? "updated no rows"
+            : "updated another user's row",
+      ),
+    );
+  }
+
+  for (const row of rowsForDelete) {
+    const deleteResult = await input.userAClient
+      .from(row.table)
+      .delete()
+      .eq("id", row.id)
+      .select("id");
+
+    input.results.push(
+      createResult(
+        `cross-account delete denied for ${row.table}`,
+        Boolean(deleteResult.error) || countReturnedRows(deleteResult.data) === 0,
+        deleteResult.error
+          ? `denied with ${formatClientError(deleteResult.error)}`
+          : countReturnedRows(deleteResult.data) === 0
+            ? "deleted no rows"
+            : "deleted another user's row",
+      ),
+    );
+  }
 }
 
 async function main() {
@@ -174,13 +740,13 @@ async function main() {
         ),
       );
     } else {
-      const admin = createClient(url, serviceRoleKey, {
+      const admin: SupabaseClient = createClient<LooseDatabase>(url, serviceRoleKey, {
         auth: {
           autoRefreshToken: false,
           persistSession: false,
         },
       });
-      const anon = createClient(url, anonKey, {
+      const anon: SupabaseClient = createClient<LooseDatabase>(url, anonKey, {
         auth: {
           autoRefreshToken: false,
           persistSession: false,
@@ -232,6 +798,8 @@ async function main() {
       } else {
         const tempUserId = createdUser.user.id;
         let uploadedPath: string | null = null;
+        let isolationUserBId: string | null = null;
+        let isolationStoragePath: string | null = null;
 
         try {
           const { data: signInData, error: signInError } = await anon.auth.signInWithPassword({
@@ -248,7 +816,7 @@ async function main() {
               ),
             );
           } else {
-            const userClient = createClient(url, anonKey, {
+            const userClient: SupabaseClient = createClient<LooseDatabase>(url, anonKey, {
               global: {
                 headers: {
                   Authorization: `Bearer ${signInData.session.access_token}`,
@@ -471,8 +1039,67 @@ async function main() {
                   : "profile snapshot RPC succeeded",
               ),
             );
+
+            try {
+              const userB = await createTemporarySignedInUser({
+                admin,
+                anon,
+                url,
+                anonKey,
+                email: `codex-hosted-verify-b-${Date.now()}@example.com`,
+                password,
+                name: "Hosted Verify Probe B",
+              });
+              isolationUserBId = userB.id;
+              results.push(
+                createResult(
+                  "temporary second auth user creation",
+                  true,
+                  "created and signed in second probe user",
+                ),
+              );
+
+              const userBRows = await seedIsolationRows({
+                client: userB.client,
+                userId: userB.id,
+                email: userB.email,
+                label: "Hosted Verify Probe B",
+              });
+              isolationStoragePath = userBRows.storagePath;
+              results.push(
+                createResult(
+                  "two-user isolation fixture seeded",
+                  true,
+                  "created rows, storage object, and RPC-owned snapshot for User B",
+                ),
+              );
+
+              await appendCrossAccountDenialChecks({
+                results,
+                userAClient: userClient,
+                userBRows,
+              });
+            } catch (isolationError) {
+              results.push(
+                createResult(
+                  "two-user cross-account isolation verification",
+                  false,
+                  isolationError instanceof Error
+                    ? isolationError.message
+                    : String(isolationError),
+                ),
+              );
+            }
           }
         } finally {
+          if (isolationStoragePath) {
+            await admin.storage.from(REQUIRED_BUCKET).remove([isolationStoragePath]).catch(() => undefined);
+          }
+
+          if (isolationUserBId) {
+            await admin.auth.admin.deleteUser(isolationUserBId).catch(() => undefined);
+          }
+
           if (uploadedPath) {
             await admin.storage.from(REQUIRED_BUCKET).remove([uploadedPath]).catch(() => undefined);
           }
