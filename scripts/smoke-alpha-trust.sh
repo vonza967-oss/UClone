@@ -52,7 +52,7 @@ fi
   await page.goto(baseUrl + '/login', { waitUntil: 'networkidle' });
 
   if (shouldRegister) {
-    const registerForm = page.locator('form').filter({ hasText: 'RegisterCreate account' });
+    const registerForm = page.locator('form[action=\"/login/register\"]');
     await registerForm.getByLabel('Name').fill('Alpha Smoke Tester');
     await registerForm.getByLabel('Email').fill(email);
     await registerForm.getByLabel('Password').fill(password);
@@ -65,6 +65,12 @@ fi
   }
 
   await page.waitForURL('**/app**', { timeout: 20000 });
+
+  const feedbackHref = await page.getByRole('link', { name: 'Alpha feedback' }).getAttribute('href');
+  if (!feedbackHref || !feedbackHref.startsWith('http')) {
+    throw new Error('Expected Alpha feedback link to point at a configured external capture URL.');
+  }
+
   await page.goto(baseUrl + '/app/entries', { waitUntil: 'networkidle' });
 
   const section = page.locator('section[id=\"section-values\"]');

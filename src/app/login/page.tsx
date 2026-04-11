@@ -8,6 +8,7 @@ import { getCurrentUser } from "@/lib/auth/auth";
 
 export default async function LoginPage() {
   const user = await getCurrentUser();
+  const allowRegistration = process.env.NODE_ENV !== "production";
 
   if (user) {
     redirect("/app");
@@ -47,7 +48,7 @@ export default async function LoginPage() {
           <div className="mt-8 rounded-[1.75rem] border border-stone-300/70 bg-white/75 p-5 shadow-sm backdrop-blur">
             <p className="font-semibold text-stone-900">Private alpha: what a tester should do</p>
             <ol className="mt-3 space-y-2 text-sm leading-6 text-stone-700">
-              <li>1. Sign in and add one small source item in a section.</li>
+              <li>1. Sign in with the account prepared for your alpha session.</li>
               <li>2. Let extraction start automatically and inspect the candidate evidence.</li>
               <li>3. Approve or reject the candidate on the review screen.</li>
               <li>4. Open the profile dashboard and verify the source links feel trustworthy.</li>
@@ -93,7 +94,7 @@ export default async function LoginPage() {
                 </div>
               </section>
             ) : null}
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className={allowRegistration ? "grid gap-6 lg:grid-cols-2" : "grid gap-6"}>
               <form action="/login/sign-in" method="post" className="space-y-4 rounded-[1.5rem] border border-stone-200 bg-stone-50/80 p-5">
                 <div>
                   <p className="font-mono text-xs uppercase tracking-[0.3em] text-stone-500">
@@ -103,7 +104,7 @@ export default async function LoginPage() {
                     Welcome back
                   </h2>
                   <p className="mt-2 text-sm leading-6 text-stone-600">
-                    Use this if you already have a Supabase-backed account for the alpha.
+                    Use the pre-provisioned Supabase account prepared for your private alpha session.
                   </p>
                 </div>
 
@@ -137,16 +138,17 @@ export default async function LoginPage() {
                 <FormPendingState message="Checking the account and starting the authenticated app session." />
               </form>
 
+              {allowRegistration ? (
               <form action="/login/register" method="post" className="space-y-4 rounded-[1.5rem] border border-[rgba(181,91,62,0.22)] bg-[rgba(255,245,240,0.92)] p-5">
                 <div>
                   <p className="font-mono text-xs uppercase tracking-[0.3em] text-stone-500">
-                    Register
+                    Local registration
                   </p>
                   <h2 className="mt-2 font-display text-2xl text-stone-950">
                     Create account
                   </h2>
                   <p className="mt-2 text-sm leading-6 text-stone-600">
-                    New testers can create an account and move straight into the guided core loop.
+                    Available for local development only. Production alpha testers should use operator-provisioned accounts.
                   </p>
                 </div>
 
@@ -189,6 +191,19 @@ export default async function LoginPage() {
                 </FormSubmitButton>
                 <FormPendingState message="Creating the account and preparing the authenticated workspace." />
               </form>
+              ) : (
+                <section className="rounded-[1.5rem] border border-[rgba(181,91,62,0.22)] bg-[rgba(255,245,240,0.92)] p-5">
+                  <p className="font-mono text-xs uppercase tracking-[0.3em] text-stone-500">
+                    Invite-only alpha
+                  </p>
+                  <h2 className="mt-2 font-display text-2xl text-stone-950">
+                    Accounts are prepared before each session.
+                  </h2>
+                  <p className="mt-2 text-sm leading-6 text-stone-600">
+                    Public signup is not the alpha path. Ask the operator for the email and temporary password assigned to your session.
+                  </p>
+                </section>
+              )}
             </div>
           </div>
         </section>

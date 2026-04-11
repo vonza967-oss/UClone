@@ -44,8 +44,9 @@ echo "Starting browser smoke test against $BASE_URL"
     throw new Error('Expected unauthenticated /app visit to redirect to /login.');
   }
 
-  await page.locator('form').filter({ hasText: 'Sign inWelcome backUse this' }).getByLabel('Email').fill(email);
-  await page.locator('form').filter({ hasText: 'Sign inWelcome backUse this' }).getByLabel('Password').fill(password);
+  const signInForm = page.locator('form[action=\"/login/sign-in\"]');
+  await signInForm.getByLabel('Email').fill(email);
+  await signInForm.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL('**/app**');
   await page.waitForLoadState('networkidle');

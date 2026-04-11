@@ -142,6 +142,19 @@ function countReturnedRows(data: unknown) {
   return data ? 1 : 0;
 }
 
+function isHttpUrl(value: string | undefined) {
+  if (!value) {
+    return false;
+  }
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 function createAuthenticatedClient(url: string, anonKey: string, accessToken: string) {
   return createClient<LooseDatabase>(url, anonKey, {
     global: {
@@ -726,10 +739,35 @@ async function main() {
       ),
     );
   } else {
-    const env = loadDotEnv(envSource);
+    const env = {
+      ...process.env,
+      ...loadDotEnv(envSource),
+    };
     const url = env.NEXT_PUBLIC_SUPABASE_URL;
     const anonKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
+    const cronSecret = env.CRON_SECRET;
+    const feedbackUrl = env.NEXT_PUBLIC_ALPHA_FEEDBACK_URL;
+
+    results.push(
+      createResult(
+        "alpha feedback URL configured",
+        isHttpUrl(feedbackUrl),
+        isHttpUrl(feedbackUrl)
+          ? "NEXT_PUBLIC_ALPHA_FEEDBACK_URL is set to an http(s) capture URL"
+          : "NEXT_PUBLIC_ALPHA_FEEDBACK_URL is required for private alpha feedback capture",
+      ),
+    );
+
+    results.push(
+      createResult(
+        "CRON_SECRET configured for hosted worker",
+        Boolean(cronSecret && cronSecret.length >= 16 && cronSecret !== "your-cron-secret"),
+        cronSecret && cronSecret.length >= 16 && cronSecret !== "your-cron-secret"
+          ? "CRON_SECRET is present and long enough"
+          : "CRON_SECRET must be set to a non-placeholder value with at least 16 characters",
+      ),
+    );
 
     if (!url || !anonKey || !serviceRoleKey) {
       results.push(

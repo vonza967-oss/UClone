@@ -11,6 +11,7 @@
     "ci": "npm run lint && npm run typecheck && npm run test && npm run build",
     "ci:repo": "./scripts/check-repo-integrity.sh",
     "deps:check": "bash scripts/check-dependency-integrity.sh",
+    "toolchain:check": "bash scripts/check-toolchain.sh",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -65,5 +66,14 @@
     "tsx": "^4.21.0",
     "typescript": "^5",
     "vitest": "^4.1.4"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
+  },
+  "volta": {
+    "node": "20.19.0",
+    "npm": "10.8.2"
   }
 }

@@ -3,6 +3,15 @@ import { getUserFacingMessage } from "@/lib/errors";
 import { redirectWithNotice } from "@/lib/http";
 
 export async function POST(request: Request) {
+  if (process.env.NODE_ENV === "production") {
+    return redirectWithNotice(
+      request,
+      "/login",
+      "Private alpha accounts are provisioned by the operator. Sign in with your invited account.",
+      "error",
+    );
+  }
+
   const formData = await request.formData();
 
   try {

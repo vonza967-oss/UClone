@@ -4,6 +4,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
+"$ROOT_DIR/scripts/check-toolchain.sh"
+
 if [[ ! -f package-lock.json ]]; then
   echo "::error title=Missing package-lock.json::This repo uses npm and requires package-lock.json."
   exit 1
@@ -40,5 +42,8 @@ echo "Checking clean npm ci install path..."
   cd "$tmp_dir"
   npm ci --include=optional --no-audit --no-fund
 )
+
+echo "Checking dependency audit at moderate severity..."
+npm audit --audit-level=moderate
 
 echo "Dependency integrity checks passed."

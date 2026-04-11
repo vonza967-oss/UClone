@@ -10,7 +10,7 @@ Founder observing:
 
 ## Completion
 
-- Signed in or registered:
+- Signed in with pre-provisioned account:
 - Added written/pasted raw entry:
 - Uploaded supported file:
 - Ran extraction:
@@ -69,4 +69,3 @@ Top three fixes before the next tester:
 3.
 
 Exact quotes:
-

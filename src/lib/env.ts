@@ -12,6 +12,7 @@ const placeholderValues = {
   NEXT_PUBLIC_SUPABASE_ANON_KEY: new Set(["your-supabase-anon-key"]),
   SUPABASE_SERVICE_ROLE_KEY: new Set(["your-supabase-service-role-key"]),
   CRON_SECRET: new Set(["your-cron-secret"]),
+  NEXT_PUBLIC_ALPHA_FEEDBACK_URL: new Set(["https://your-feedback-form.example.com"]),
   DATABASE_URL: new Set<string>(),
 } as const;
 
@@ -72,6 +73,39 @@ function optionalEnvString(name: keyof typeof placeholderValues) {
   );
 }
 
+function optionalUrlEnvString(name: keyof typeof placeholderValues) {
+  return z.preprocess(
+    (value) => {
+      if (typeof value !== "string") {
+        return undefined;
+      }
+
+      const trimmed = value.trim();
+      return trimmed.length === 0 ? undefined : trimmed;
+    },
+    z
+      .string()
+      .url({ message: `${name} must be a valid URL.` })
+      .superRefine((value, ctx) => {
+        if (placeholderValues[name].has(value)) {
+          ctx.addIssue({
+            code: "custom",
+            message: `${name} still uses the placeholder value from .env.example.`,
+          });
+        }
+
+        const url = new URL(value);
+        if (!["http:", "https:"].includes(url.protocol)) {
+          ctx.addIssue({
+            code: "custom",
+            message: `${name} must use http or https.`,
+          });
+        }
+      })
+      .optional(),
+  );
+}
+
 const ServerEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).optional(),
   NEXT_PHASE: z.string().optional(),
@@ -83,6 +117,7 @@ const ServerEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_ANON_KEY: requiredEnvString("NEXT_PUBLIC_SUPABASE_ANON_KEY"),
   SUPABASE_SERVICE_ROLE_KEY: requiredEnvString("SUPABASE_SERVICE_ROLE_KEY"),
   CRON_SECRET: optionalEnvString("CRON_SECRET"),
+  NEXT_PUBLIC_ALPHA_FEEDBACK_URL: optionalUrlEnvString("NEXT_PUBLIC_ALPHA_FEEDBACK_URL"),
   DATABASE_URL: optionalEnvString("DATABASE_URL"),
 }).superRefine((env, ctx) => {
   if (env.EXTRACTION_PROVIDER === "openai" && !env.OPENAI_API_KEY) {
@@ -111,6 +146,18 @@ const ServerEnvSchema = z.object({
       code: "custom",
       path: ["CRON_SECRET"],
       message: "CRON_SECRET is required in production to protect the internal worker route.",
+    });
+  }
+
+  if (
+    env.NODE_ENV === "production" &&
+    !isProductionBuild &&
+    !env.NEXT_PUBLIC_ALPHA_FEEDBACK_URL
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["NEXT_PUBLIC_ALPHA_FEEDBACK_URL"],
+      message: "NEXT_PUBLIC_ALPHA_FEEDBACK_URL is required for private alpha feedback capture.",
     });
   }
 });

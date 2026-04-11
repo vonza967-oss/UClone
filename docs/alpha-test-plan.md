@@ -6,7 +6,7 @@ Updated: 2026-04-11
 
 Run 3-5 private alpha sessions to confirm that a first-time tester can complete the UClone Core loop with minimal founder guidance:
 
-1. sign in or register
+1. sign in with a pre-provisioned tester account
 2. add source material by writing, pasting, and uploading
 3. let extraction start automatically for saved source material
 4. review extracted memory candidates with evidence and confidence visible
@@ -24,7 +24,7 @@ Good testers:
 
 - understand that this is a private alpha, not a polished public launch
 - can complete a 20-30 minute session without multitasking
-- are comfortable using a web app with account creation
+- are comfortable using a pre-provisioned web app account
 - can provide concrete feedback about trust, evidence, and unclear steps
 - include at least one less technical user so founder hand-holding risk is visible
 
@@ -36,6 +36,8 @@ Before each session:
 
 - confirm the hosted app is using the hosted Supabase project
 - confirm `npm run verify:hosted-supabase` passed for the target environment
+- confirm the tester's Supabase Auth account is pre-provisioned and sign-in has been verified
+- confirm `NEXT_PUBLIC_ALPHA_FEEDBACK_URL` opens the real feedback capture form
 - keep a supported upload file ready: `.txt`, `.md`, `.markdown`, `.csv`, or `.json`, UTF-8, under `5 MB`
 - prepare one short written or pasted source item
 - open `docs/tester-feedback-template.md` for note-taking
@@ -49,7 +51,7 @@ Suggested opening script:
 
 Ask each tester to complete these tasks with as little live guidance as possible:
 
-1. Create an account or sign in.
+1. Sign in with the pre-provisioned alpha account.
 2. Read the overview and say what they think the next step is.
 3. Open Entries and choose one section.
 4. Add one written or pasted raw entry with a clear title.
@@ -60,7 +62,7 @@ Ask each tester to complete these tasks with as little live guidance as possible
 9. Use the evidence trail and confidence note to decide whether to approve, edit, merge, or reject.
 10. Open Profile and confirm that only approved memory is represented.
 11. Open at least one source link from Profile back to Entries.
-12. Leave feedback through the Alpha feedback link or the feedback template.
+12. Leave feedback through the Alpha feedback link.
 
 ## Feedback To Collect
 

@@ -63,7 +63,7 @@ echo "Starting upload browser smoke test against $BASE_URL"
   await page.goto(baseUrl + '/login', { waitUntil: 'networkidle' });
 
   if (shouldRegister) {
-    const registerForm = page.locator('form').filter({ hasText: 'RegisterCreate account' });
+    const registerForm = page.locator('form[action=\"/login/register\"]');
     await registerForm.getByLabel('Name').fill('Upload Smoke Tester');
     await registerForm.getByLabel('Email').fill(email);
     await registerForm.getByLabel('Password').fill(password);

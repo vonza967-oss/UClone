@@ -18,13 +18,19 @@ export default function AlphaFeedbackPage() {
           Private alpha feedback
         </p>
         <h2 className="mt-3 font-display text-4xl text-stone-950">
-          Capture what happened while the core loop is still fresh.
+          Submit feedback while the core loop is still fresh.
         </h2>
         <p className="mt-4 max-w-3xl text-stone-700">
-          Use these notes after a tester completes sign in, source entry, upload,
-          extraction, review, and profile inspection. Focus on moments where trust,
-          evidence, confidence, or next steps were unclear.
+          Private alpha feedback is captured in the configured external form. Use it
+          after a tester completes sign in, source entry, upload, extraction, review,
+          and profile inspection.
         </p>
+        {!configuredFeedbackUrl ? (
+          <div className="mt-5 rounded-[1.25rem] border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-900">
+            Feedback capture is not configured. Set NEXT_PUBLIC_ALPHA_FEEDBACK_URL
+            before running private alpha sessions.
+          </div>
+        ) : null}
 
         <div className="mt-6 flex flex-wrap gap-3">
           {configuredFeedbackUrl ? (
@@ -53,10 +59,10 @@ export default function AlphaFeedbackPage() {
               Session notes
             </p>
             <h3 className="mt-2 font-display text-2xl text-stone-950">
-              Five questions to answer
+              Five prompts for the feedback form
             </h3>
             <p className="mt-3 text-sm leading-7 text-stone-700">
-              Keep the notes short and concrete. One quote or screen name is more useful
+              Keep answers short and concrete. One quote or screen name is more useful
               than a broad impression.
             </p>
           </div>
@@ -76,14 +82,18 @@ export default function AlphaFeedbackPage() {
       </section>
 
       <section className="rounded-[2rem] border border-[rgba(181,91,62,0.24)] bg-[rgba(255,245,240,0.92)] p-6 shadow-sm">
-        <p className="font-semibold text-stone-950">Copy-ready format</p>
+        <p className="font-semibold text-stone-950">Operator note template</p>
+        <p className="mt-2 text-sm leading-6 text-stone-700">
+          This template is for the operator&apos;s private session notes only. It is not
+          the alpha feedback capture path.
+        </p>
         <pre className="mt-4 overflow-x-auto rounded-[1.25rem] border border-[rgba(181,91,62,0.18)] bg-white/90 p-4 text-sm leading-7 text-stone-700">
 {`Tester:
 Date:
 Device/browser:
 
 Completed tasks:
-- Sign in/register:
+- Sign in with pre-provisioned account:
 - Add raw entry:
 - Upload supported file:
 - Automatic extraction:

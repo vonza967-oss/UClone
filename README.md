@@ -55,18 +55,25 @@ Recent hardening work in this repo focuses on:
 
 ## Local Development
 
-1. Use the pinned toolchain:
+1. Use the pinned toolchain from the repo root:
 
 ```bash
+nvm install
 nvm use
+npm install -g npm@10.8.2
+npm run toolchain:check
 node --version
 npm --version
 ```
 
-Expected line:
+Expected versions:
 
-- Node.js: `20.19.x`
-- npm: `10.8.x`
+- Node.js `20.19.x`
+- npm `10.8.x`
+
+The repo includes `.nvmrc`, `.node-version`, Volta metadata in `package.json`,
+and `.npmrc` with `engine-strict=true`. `npm ci` and dependency checks should
+fail immediately if the wrong Node.js or npm version is active.
 
 2. Install dependencies from the committed lockfile:
 
@@ -127,13 +134,17 @@ This repo uses npm only. CI and local development are aligned on:
 - Node.js `20.19.x`
 - npm `10.8.x`
 - `npm ci` for deterministic clean installs
+- `npm run deps:check` for lockfile regeneration, clean install, and moderate-or-higher audit checks
 
-Use `nvm use` from the repo root before dependency work. The npm version is also recorded in `packageManager`.
+Use `npm run toolchain:check` from the repo root before dependency work. The npm
+version is recorded in `packageManager`, Volta metadata, and CI.
 
 When changing dependencies:
 
 ```bash
 nvm use
+npm install -g npm@10.8.2
+npm run toolchain:check
 npm install <package>
 # or
 npm install --save-dev <package>
@@ -157,6 +168,42 @@ npm run deps:check
 
 `package-lock.json` must be committed whenever `package.json` dependencies, dev dependencies, engines, or package manager metadata change. Do not replace `npm ci` with `npm install` in CI.
 
+Current alpha dependency posture:
+
+- The previous moderate npm audit advisory came from `drizzle-kit` -> `@esbuild-kit/esm-loader` -> `@esbuild-kit/core-utils` -> `esbuild <=0.24.2`.
+- `drizzle-kit` is a dev-only migration/codegen dependency, but the advisory is fixed rather than accepted: `package.json` overrides only the nested `@esbuild-kit/core-utils` `esbuild` copy to `0.25.12`.
+- `npm audit --audit-level=moderate` is part of `npm run deps:check`.
+
+## Alpha Onboarding
+
+The private alpha is invite-only. Do not treat public self-registration as the
+tester path.
+
+- Operators pre-provision 3-5 tester accounts in Supabase Auth before sessions.
+- Production hides the public registration form and rejects production
+  `/login/register` submissions.
+- Testers sign in with the email and temporary password assigned for their
+  session.
+- Local development still exposes registration so engineers can test auth flows
+  without operator provisioning.
+
+Operational details live in [`docs/alpha-operator-runbook.md`](/Users/matepetki/Documents/UCLONE/docs/alpha-operator-runbook.md).
+
+## Feedback Setup
+
+Private alpha feedback must be captured in a real external form.
+
+Required alpha env var:
+
+```env
+NEXT_PUBLIC_ALPHA_FEEDBACK_URL=https://your-real-feedback-form
+```
+
+Production runtime validation fails if `NEXT_PUBLIC_ALPHA_FEEDBACK_URL` is
+missing. The authenticated app shell links directly to that URL. The in-app
+`/app/feedback` page is not a persisted feedback system; it is only a setup
+warning/reference page when the URL is missing in local development.
+
 ## Deployment
 
 The default deployment target for this repo is **Vercel managed hosting**.
@@ -170,6 +217,7 @@ The default deployment target for this repo is **Vercel managed hosting**.
 - public client vars:
   - `NEXT_PUBLIC_SUPABASE_URL`
   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+  - `NEXT_PUBLIC_ALPHA_FEEDBACK_URL`
 - server-only secrets:
   - `SUPABASE_SERVICE_ROLE_KEY` for background or privileged server-side work only
   - `OPENAI_API_KEY`
@@ -190,7 +238,9 @@ Deployment rules:
 
 - Set all required secrets in the hosting platform environment-variable store before the first build.
 - Confirm staging and production use different Supabase credentials and different OpenAI API keys.
-- Run the smoke flow on staging: sign in, create entry, extract, approve, and open the profile page.
+- Confirm tester accounts are pre-provisioned before sharing the URL.
+- Confirm the Alpha feedback link opens the real feedback capture form.
+- Run the alpha smoke flow on staging: sign in, create entry, extract, approve/edit/reject/merge, open the profile page, open a source link, and sign out.
 - Verify Supabase production RLS:
   - confirm `rowsecurity = true` for `users`, `raw_entries`, `uploaded_files`, `extraction_jobs`, `memory_candidates`, `approved_memories`, and `profile_snapshots`
   - verify user A cannot read user B data through the UI
@@ -206,6 +256,45 @@ Deployment rules:
 - Prefer a separate Supabase project for staging; use Supabase Branching if your plan and workflow support it.
 - Use a separate OpenAI key for staging with lower usage limits and alerts.
 - Treat staging as a full pre-production smoke environment, not a shared sandbox with production credentials.
+
+## Alpha Launch Verification
+
+Run these commands on Node.js `20.19.x` and npm `10.8.x` before inviting testers:
+
+```bash
+npm run toolchain:check
+npm ci
+npm run deps:check
+npm run lint
+npm run typecheck
+npm run test
+npm run test:evaluation
+npm run build
+CRON_SECRET="$CRON_SECRET" NEXT_PUBLIC_ALPHA_FEEDBACK_URL="$NEXT_PUBLIC_ALPHA_FEEDBACK_URL" npm run verify:hosted-supabase
+```
+
+Then prove the browser path against the deployed or production-like target with a
+pre-provisioned tester account:
+
+```bash
+SMOKE_BASE_URL="https://your-alpha-app.example.com" \
+SMOKE_EMAIL="tester@example.com" \
+SMOKE_PASSWORD="temporary-password" \
+npm run smoke:alpha-trust
+```
+
+For a local production-like proof, start a built server with both required alpha
+runtime variables:
+
+```bash
+PORT=3200 \
+CRON_SECRET="local-worker-secret-1234" \
+NEXT_PUBLIC_ALPHA_FEEDBACK_URL="https://your-real-feedback-form" \
+npm run start
+```
+
+Then run the same `smoke:alpha-trust` command with
+`SMOKE_BASE_URL=http://127.0.0.1:3200`.
 
 ## Observability
 
@@ -252,7 +341,10 @@ curl -X POST http://localhost:3000/api/internal/jobs
 Fresh-clone commands:
 
 ```bash
+nvm install
 nvm use
+npm install -g npm@10.8.2
+npm run toolchain:check
 npm ci
 npm run supabase:start
 npm run supabase:env
@@ -331,7 +423,7 @@ The demo script is considered healthy when a new tester can complete those steps
 
 ## App Flow
 
-1. Register or sign in.
+1. Private alpha testers sign in with a pre-provisioned account.
 2. Add raw entries by writing, pasting, or uploading files into any section.
 3. Run extraction for a section.
 4. Review and approve, edit, or reject memory candidates.
@@ -343,6 +435,7 @@ The demo script is considered healthy when a new tester can complete those steps
 npm run ci
 npm run ci:repo
 npm run deps:check
+npm run toolchain:check
 npm run dev
 npm run db:generate
 npm run db:migrate
@@ -356,8 +449,12 @@ npm run supabase:start
 npm run supabase:env
 npm run supabase:status
 npm run supabase:stop
+npm run smoke:alpha-trust
+npm run smoke:core-loop
+npm run smoke:upload-flow
 npm run typecheck
 npm run test
+npm run test:evaluation
 ```
 
 ## CI
@@ -365,17 +462,19 @@ npm run test
 GitHub Actions runs on every pull request and on pushes to `main`.
 
 - The `Repo Integrity` job verifies that `.env.local` is ignored, that no other `.env*` files are tracked besides `.env.example`, and that common secret formats are not committed.
-- The `Dependency Integrity` job uses Node.js `20.19.x` and npm `10.8.x` to verify that `package-lock.json` can be regenerated without changes and that `npm ci` works from a clean install path.
-- The `Lint, Typecheck, Test, Build` job installs dependencies with the native `npm` cache, then runs lint, typecheck, Vitest, and the production build with CI-safe placeholder env vars.
+- The `Dependency Integrity` job pins Node.js `20.19.x` and npm `10.8.x`, verifies that `package-lock.json` can be regenerated without changes, runs `npm ci` from a clean install path, and runs `npm audit --audit-level=moderate`.
+- The `Lint, Typecheck, Test, Build` job pins the same toolchain, installs dependencies with the native `npm` cache, then runs lint, typecheck, Vitest, and the production build with CI-safe placeholder env vars.
 
 Run the same checks locally with:
 
 ```bash
 npm run ci:repo
+npm run toolchain:check
 npm run deps:check
 npm run lint
 npm run typecheck
 npm run test
+npm run test:evaluation
 npm run build
 ```
 

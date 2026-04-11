@@ -12,11 +12,12 @@ Updated: 2026-04-11
 ## Before Inviting Testers
 
 - Confirm target tester list has 3-5 people.
-- Send testers the app URL, session length, and upload limits.
+- Pre-provision one Supabase Auth account per tester.
+- Send testers the app URL, session length, upload limits, and their assigned credentials through a private channel.
 - Prepare one supported upload file for backup.
 - Prepare the opening script from `docs/alpha-test-plan.md`.
 - Open `docs/tester-feedback-template.md` for notes.
-- Confirm the Alpha feedback link works or the in-app feedback page is available.
+- Confirm `NEXT_PUBLIC_ALPHA_FEEDBACK_URL` opens the real Alpha feedback capture form.
 
 ## Environment Checks
 
@@ -25,9 +26,10 @@ Run and record:
 - `npm run lint`
 - `npm run typecheck`
 - `npm run test`
+- `npm run test:evaluation`
 - `npm run build`
-- `npm run smoke:upload-flow`
 - `npm run verify:hosted-supabase`
+- `npm run smoke:alpha-trust`
 
 Do not start sessions if any of these fail.
 
@@ -47,7 +49,7 @@ Do not start sessions if any of these fail.
 
 Ask the tester to:
 
-1. Sign in or register.
+1. Sign in with the pre-provisioned account.
 2. Read Overview and state the next step.
 3. Add one written or pasted raw entry.
 4. Upload one supported text-like file.
@@ -56,7 +58,7 @@ Ask the tester to:
 7. Approve, edit, merge, or reject that candidate.
 8. Open Profile and confirm only approved memory appears.
 9. Open a source link from Profile.
-10. Leave feedback through the app or feedback template.
+10. Leave feedback through the Alpha feedback link.
 
 ## Watch For
 
@@ -77,7 +79,8 @@ Proceed with the 3-5 person alpha only if:
 - hosted Supabase verifier passes
 - the review page clearly displays evidence and confidence
 - the profile page states that output comes from approved memory only
-- the feedback path is visible from the authenticated app shell
+- the feedback path is visible from the authenticated app shell and opens the configured form
+- public self-registration is not presented as the normal alpha route
 
 ## Stop Criteria
 
